@@ -28,6 +28,7 @@
           {{ .Content }}
         {{ end }}
       </main>
+      {{ if and .IsPage (eq .Type "post") }}
       <aside class="toc-container">
         {{ block "toc" . }}
           <nav class="toc">
@@ -41,6 +42,7 @@
           </nav>
         {{ end }}
       </aside>
+      {{ end }}
     </div>
   </body>
 </html>
