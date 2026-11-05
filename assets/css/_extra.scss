@@ -21,6 +21,12 @@
   opacity: 1;
 }
 
+/* Post list: remove browser bullets from the card stack. */
+.posts-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
 /* Disable synthetic weights/italics — the design system ships real axes. */
 .sua-theme {
   font-synthesis: none;

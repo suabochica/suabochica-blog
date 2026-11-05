@@ -113,7 +113,7 @@ categories = ["optional"]
   - Body text: `#fbf1c7`, Headings: `#689d6a`
   - Links/accent: `#d65d0e`
 - **Design system**: `suabochica-design-system@1.0.0` provides CSS tokens, fonts, and future components. The CSS-only tree lives in `static/design-system/`; React is never installed in this repo.
-- **TOC sidebar**: `baseof.html` modified to use Hugo's `.TableOfContents`; a project-level `layouts/_default/baseof.html` now owns the document shell and the DS `.sua-theme` boundary.
+- **TOC sidebar / centered layout**: `baseof.html` owns the document shell; the desktop grid centers the reading column and places the TOC sidebar on the right.
 - **Static assets**: Custom profile image (`sua_profile.jpg`) and favicon (`favicon.ico`) in `themes/m10c/static/`; DS fonts/licenses in `static/design-system/`.
 - **Project-level overrides**: `layouts/`, `static/design-system/`, and `assets/css/_extra.scss` are now in use.
 - **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS.

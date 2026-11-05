@@ -1,6 +1,6 @@
 {{ define "article" }}
   <h1 class="sua-heading sua-heading--hero">Publicaciones</h1>
-  <ul role="list" class="sua-stack sua-gap-xl sua-stack--vertical">
+  <ul role="list" class="sua-stack sua-gap-xl sua-stack--vertical posts-list">
     {{ range where .Paginator.Pages "Type" "!=" "page" }}
       <li>
         {{ partial "article-summary-card.html" . }}

@@ -8,6 +8,7 @@
 .post-container {
   grid-area: post;
   max-width: var(--sua-reading);
+  margin-inline: auto;
   padding: var(--sua-space-xl) var(--sua-margin-tablet);
 }
 
@@ -24,8 +25,8 @@
   .body-grid-container {
     display: grid;
     gap: var(--sua-gutter-desktop);
-    grid-template-areas: "post toc";
-    grid-template-columns: minmax(0, var(--sua-reading)) minmax(15rem, 1fr);
+    grid-template-areas: ". post toc";
+    grid-template-columns: 1fr minmax(0, var(--sua-reading)) minmax(15rem, 1fr);
   }
 
   .post-container {
