@@ -19,6 +19,8 @@ pnpm sync:ds         # Copy dist/styles tree → static/design-system/
 pnpm check:ds        # Verify static/design-system/ matches node_modules
 ```
 
+Hugo uses the Dart Sass transpiler for `main.scss`; `sass` is installed as a dev dependency and resolved from `node_modules/.bin`.
+
 ## Content Workflow
 
 ### Blog Posts
