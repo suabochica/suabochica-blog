@@ -3,15 +3,15 @@
 }
 
 html {
-  font-family: "iA Writer Duo", monospace;
+  font-family: var(--sua-font-body);
 }
 
 body {
   margin: 0;
   background: var(--sua-canvas);
   color: var(--sua-text);
-  font-size: 1rem;
-  line-height: 1.8;
+  font-size: var(--sua-text-body);
+  line-height: var(--sua-leading-body);
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
 }
@@ -22,31 +22,42 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "iA Writer Quattro", sans-serif;
+  font-family: var(--sua-font-heading);
   color: var(--sua-text);
 }
 
 h1 {
-  font-size: 2rem;
-  line-height: 1.1;
+  font-size: var(--sua-text-hero-mobile);
+  line-height: var(--sua-leading-hero-mobile);
+  letter-spacing: var(--sua-tracking-hero-mobile);
+}
+
+@media (min-width: 64rem) {
+  h1 {
+    font-size: var(--sua-text-hero);
+    line-height: var(--sua-leading-hero);
+    letter-spacing: var(--sua-tracking-hero);
+  }
 }
 
 h2 {
-  font-size: 1.8rem;
-  line-height: 1.3;
+  font-size: var(--sua-text-headline-lg);
+  line-height: var(--sua-leading-headline-lg);
   text-wrap: balance;
   color: var(--sua-text);
 }
 
 h3 {
-  font-size: 1.5rem;
-  line-height: 1.8;
+  font-size: var(--sua-text-headline-md);
+  line-height: var(--sua-leading-headline-md);
   text-wrap: balance;
 }
 
-h4 {
-  font-size: 1.3rem;
-  line-height: 2;
+h4,
+h5,
+h6 {
+  font-size: var(--sua-text-headline-sm);
+  line-height: var(--sua-leading-headline-sm);
   text-wrap: balance;
 }
 
@@ -81,15 +92,16 @@ blockquote {
 // small inline code-blocks in the middle of normal text (mainly because of
 // the very noticeable difference in x-height). This CSS corrects that problem.
 code {
-  font-family: "iA Writer Mono", monospace;
-  font-size: 1rem;
+  font-family: var(--sua-font-body);
+  font-size: var(--sua-text-code);
+  line-height: var(--sua-leading-code);
   color: color-mix(in srgb, var(--sua-text) 80%, transparent);
 }
 
 pre {
-  font-family: "iA Writer Mono", monospace;
-  font-size: 1rem;
-  line-height: 1.2rem;
+  font-family: var(--sua-font-body);
+  font-size: var(--sua-text-code);
+  line-height: var(--sua-leading-code);
   margin: 0;
   overflow: auto;
 
@@ -97,8 +109,9 @@ pre {
   // generally looks heavier than normal text with the same font size. For this
   // reason using a smaller monospaced font size makes sense in this situation.
   code {
-    font-family: "iA Writer Mono", monospace;
-    font-size: 1rem;
+    font-family: var(--sua-font-body);
+    font-size: var(--sua-text-code);
+    line-height: var(--sua-leading-code);
   }
 }
 

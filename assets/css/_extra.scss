@@ -12,3 +12,8 @@
   border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
   padding-inline-start: var(--sua-space-md);
 }
+
+/* Disable synthetic weights/italics — the design system ships real axes. */
+.sua-theme {
+  font-synthesis: none;
+}

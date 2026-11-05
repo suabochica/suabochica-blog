@@ -23,5 +23,6 @@
 }
 
 .post-meta {
-  font-size: 1em;
+  font-size: var(--sua-text-small);
+  line-height: var(--sua-leading-small);
 }

@@ -7,7 +7,8 @@
 }
 
 .toc-list {
-  font-size: 0.88rem;
+  font-size: var(--sua-text-small);
+  line-height: var(--sua-leading-small);
   list-style: none;
   padding: 0 0 0 1rem;
   margin: 0;
