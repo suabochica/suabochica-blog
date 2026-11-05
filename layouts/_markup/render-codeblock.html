@@ -1,7 +1,9 @@
 {{- $label := printf "code-%d" .Ordinal -}}
+{{- $language := .Type | default "text" -}}
+{{- if eq $language "nil" }}{{ $language = "text" }}{{ end -}}
 <figure class="sua-code-block sua-not-prose">
   <figcaption class="sua-code-block__caption" id="{{ $label }}">
-    <span class="sua-code-block__language">{{ .Type | default "text" }}</span>
+    <span class="sua-code-block__language">{{ $language }}</span>
   </figcaption>
   <pre class="sua-code-block__pre" tabindex="0" role="region" aria-labelledby="{{ $label }}"><code>{{ if transform.CanHighlight .Type }}{{ $result := transform.HighlightCodeBlock . (dict "noClasses" false "lineNos" false) }}{{ $result.Inner }}{{ else }}{{ .Inner }}{{ end }}</code></pre>
 </figure>

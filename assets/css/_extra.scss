@@ -28,11 +28,33 @@
 
 /* Chroma token colors for the classes the design-system CodeBlock CSS does not
    map explicitly. These inherit --sua-on-code by default; declaring them here
-   guards against accidental inheritance of the surrounding prose color. */
+   gives identifiers, operators, and constants a distinct token color while
+   keeping punctuation readable. */
 .sua-code-block .nx,
+.sua-code-block .nv,
+.sua-code-block .no,
+.sua-code-block .nd,
+.sua-code-block .ni,
+.sua-code-block .ne,
+.sua-code-block .nl,
+.sua-code-block .nn,
+.sua-code-block .vc,
+.sua-code-block .vg,
+.sua-code-block .vi,
+.sua-code-block .vm,
 .sua-code-block .o,
+.sua-code-block .ow,
+.sua-code-block .m,
+.sua-code-block .mb,
+.sua-code-block .mf,
+.sua-code-block .mh,
+.sua-code-block .mi,
+.sua-code-block .il,
+.sua-code-block .mo {
+  color: var(--sua-code-symbol);
+}
+
 .sua-code-block .p,
-.sua-code-block .err,
 .sua-code-block .dl {
   color: var(--sua-on-code);
 }
