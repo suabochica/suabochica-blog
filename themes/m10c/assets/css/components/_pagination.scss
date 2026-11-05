@@ -5,7 +5,7 @@
   font-size: var(--sua-text-small);
   line-height: var(--sua-leading-small);
   text-align: center;
-  margin: 3em 0;
+  margin: var(--sua-space-xl) 0;
 }
 
 .page-item {
@@ -18,7 +18,7 @@
   &.active {
     .page-link {
       color: var(--sua-on-primary);
-      border-radius: 2em;
+      border-radius: var(--sua-radius-full);
       background: var(--sua-action-primary);
     }
   }

@@ -1,8 +1,8 @@
 .toc {
-  margin-bottom: 2rem;
+  margin-bottom: var(--sua-space-lg);
 
   h4 {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--sua-space-md);
   }
 }
 
@@ -10,7 +10,7 @@
   font-size: var(--sua-text-small);
   line-height: var(--sua-leading-small);
   list-style: none;
-  padding: 0 0 0 1rem;
+  padding: 0 0 0 var(--sua-space-md);
   margin: 0;
   border-inline-start: var(--sua-space-xs) solid var(--sua-border-strong);
 }

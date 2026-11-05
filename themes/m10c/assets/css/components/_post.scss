@@ -5,14 +5,14 @@
 .post-content {
   & > pre,
   .highlight {
-    margin: 1em 0;
+    margin: var(--sua-space-md) 0;
   }
 
   & > pre,
   .highlight > pre,
   .highlight > div {
     border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
-    padding: .5em 1em;
+    padding: var(--sua-space-sm) var(--sua-space-md);
     background: var(--sua-code-surface);
     color: var(--sua-on-code);
   }

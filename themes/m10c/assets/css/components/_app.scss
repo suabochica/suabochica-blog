@@ -1,12 +1,12 @@
 .body-grid-container {
-  gap: 3rem;
+  gap: var(--sua-gutter-mobile);
   grid-template-areas: "post";
   padding: 0;
   width: 100%;
 }
 
 .header-container {
-  padding: 2.5rem 2rem;
+  padding: var(--sua-space-xl) var(--sua-margin-tablet);
   background: var(--sua-surface);
   text-align: center;
   grid-area: header;
@@ -15,7 +15,7 @@
 .header-avatar {
   max-width: 15rem;
   max-height: 15rem;
-  border-radius: 100%;
+  border-radius: var(--sua-radius-full);
   border: 0.5rem solid var(--sua-action-primary);
 }
 
@@ -24,14 +24,14 @@
   color: var(--sua-text-muted);
 
   a {
-    margin: 0 0.1em;
+    margin: 0 var(--sua-space-xs);
   }
 }
 
 .post-container {
   grid-area: post;
-  max-width: 52rem;
-  padding: 2.5rem 2rem;
+  max-width: var(--sua-reading);
+  padding: var(--sua-space-xl) var(--sua-margin-tablet);
 }
 
 .post {
@@ -40,14 +40,15 @@
 
 .toc-container {
   display: none;
-  margin-top: 2rem;
+  margin-top: var(--sua-space-lg);
 }
 
-@media (min-width: 940px) {
+@media (min-width: 64rem) {
   .body-grid-container {
     display: grid;
+    gap: var(--sua-gutter-desktop);
     grid-template-areas: "header post toc";
-    grid-template-columns: 21rem minmax(0, 52rem) minmax(15rem, 1fr);
+    grid-template-columns: 21rem minmax(0, var(--sua-reading)) minmax(15rem, 1fr);
   }
 
   .header-container {

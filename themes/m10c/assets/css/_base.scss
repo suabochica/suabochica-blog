@@ -62,13 +62,18 @@ h6 {
 }
 
 p {
-  margin: 1rem 0 2rem;
+  margin: var(--sua-space-md) 0 var(--sua-space-xl);
   text-wrap: stable;
+}
+
+ul,
+ol {
+  padding-inline-start: var(--sua-space-lg);
 }
 
 a {
   color: var(--sua-link);
-  transition: color 0.35s;
+  transition: color var(--sua-motion-duration);
   text-decoration: none;
 
   &:hover {
@@ -79,8 +84,8 @@ a {
 blockquote {
   border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
   font-style: italic;
-  padding: 1rem;
-  margin: 1rem 0 2rem;
+  padding: var(--sua-space-md);
+  margin: var(--sua-space-md) 0 var(--sua-space-xl);
 
   > p {
     margin: 0;

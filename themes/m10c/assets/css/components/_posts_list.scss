@@ -16,7 +16,7 @@
   font-size: var(--sua-text-body);
   line-height: var(--sua-leading-body);
   text-wrap: pretty;
-  margin-bottom: 8px;
+  margin-bottom: var(--sua-space-sm);
 }
 
 .posts-list-item-description {

@@ -1,16 +1,15 @@
 .tag {
   display: inline-block;
-  margin-right: 0.2em;
+  margin-right: var(--sua-space-xs);
   padding: 0 0.6em;
   font-size: var(--sua-text-small);
-  border-radius: 0.2em;
+  border-radius: var(--sua-radius-control);
   white-space: nowrap;
   background: var(--sua-surface);
   border: var(--sua-border-width) solid var(--sua-border);
-  transition: color 0.35s, background 0.35s;
+  transition: color var(--sua-motion-duration), background var(--sua-motion-duration);
 
   &:hover {
-    transition: color 0.25s, background 0.05s;
     background: var(--sua-surface-reading);
   }
 }
