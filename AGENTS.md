@@ -121,6 +121,7 @@ categories = ["optional"]
 - **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS.
 - **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region); `layouts/_markup/render-heading.html` adds stable IDs and anchor links to headings.
 - **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar.
+- **Vendored theme fixes**: `themes/m10c/layouts/partials/icon.html` was updated to use `hugo.Data` instead of the deprecated `.Site.Data`.
 - **Shortcodes**: `layouts/shortcodes/table.html` wraps markdown tables in `.sua-article-scroll-region` for horizontal scrolling.
 - **ArticleTemplate**: `layouts/partials/article-template.html` + `article-metadata.html` render single posts with the DS reading surface, hero heading, metadata, article body, and sign-off.
 - **Cards**: `layouts/partials/article-summary-card.html` and the project-level `layouts/_default/list.html` render post previews as DS `ArticleSummaryCard`s.
