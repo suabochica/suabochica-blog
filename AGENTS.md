@@ -120,6 +120,7 @@ categories = ["optional"]
 - **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region).
 - **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar.
 - **ArticleTemplate**: `layouts/partials/article-template.html` + `article-metadata.html` render single posts with the DS reading surface, hero heading, metadata, article body, and sign-off.
+- **Cards**: `layouts/partials/article-summary-card.html` and the project-level `layouts/_default/list.html` render post previews as DS `ArticleSummaryCard`s.
 
 ## Config Summary
 
