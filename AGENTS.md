@@ -118,6 +118,7 @@ categories = ["optional"]
 - **Project-level overrides**: `layouts/`, `static/design-system/`, and `assets/css/_extra.scss` are now in use.
 - **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS.
 - **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region).
+- **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar.
 
 ## Config Summary
 

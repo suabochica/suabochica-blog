@@ -20,44 +20,27 @@
     {{ template "_internal/opengraph.html" . }}
 
   </head>
-  <body class="body-grid-container">
-    <header class="header-container">
-      <a href="{{ .Site.BaseURL }}"><img class="header-avatar" src="{{ .Site.Params.avatar | default "avatar.jpg" | relURL }}" alt="{{ .Site.Params.author | default "John Doe" }}" /></a>
-      <h1>{{ .Site.Title }}</h1>
-      {{- with .Site.Menus.main }}
-      <nav class="header-menu">
-        {{- range $key, $item := . }}
-          {{- if ne $key 0 }}
-            {{ $.Site.Params.menu_item_separator | default " - " | safeHTML }}
-          {{ end }}
-          <a class="header-menu-item" href="{{ $item.URL }}">{{ $item.Name }}</a>
-        {{- end }}
-      </nav>
-      {{- end }}
-      <p>{{ .Site.Params.description | default "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vehicula turpis sit amet elit pretium." }}</p>
-      <div class="header-social">
-        {{ range .Site.Params.social }}
-          <a target="_blank" href="{{ .url }}" rel="noreferrer noopener">{{ partial "icon.html" (dict "ctx" $ "name" .name ) }}</a>
+  <body>
+    {{ partial "site-header.html" . }}
+    <div class="body-grid-container">
+      <main class="post-container">
+        {{ block "article" . }}
+          {{ .Content }}
         {{ end }}
-      </div>
-    </header>
-    <main class="post-container">
-      {{ block "article" . }}
-        {{ .Content }}
-      {{ end }}
-    </main>
-    <aside class="toc-container">
-      {{ block "toc" . }}
-        <nav class="toc">
-          <h4>En esta página</h4>
-          <h5>{{.Title}}</h5>
-          <ul class="toc-list">
-            <li class="toc-list-item">
-              <a class="toc-link" href="{{ .Permalink }}">{{ .TableOfContents }}</a>
-            </li>
-          </ul>
-        </nav>
-      {{ end }}
-    </aside>
+      </main>
+      <aside class="toc-container">
+        {{ block "toc" . }}
+          <nav class="toc">
+            <h4>En esta página</h4>
+            <h5>{{.Title}}</h5>
+            <ul class="toc-list">
+              <li class="toc-list-item">
+                <a class="toc-link" href="{{ .Permalink }}">{{ .TableOfContents }}</a>
+              </li>
+            </ul>
+          </nav>
+        {{ end }}
+      </aside>
+    </div>
   </body>
 </html>
