@@ -117,6 +117,7 @@ categories = ["optional"]
 - **Static assets**: Custom profile image (`sua_profile.jpg`) and favicon (`favicon.ico`) in `themes/m10c/static/`; DS fonts/licenses in `static/design-system/`.
 - **Project-level overrides**: `layouts/`, `static/design-system/`, and `assets/css/_extra.scss` are now in use.
 - **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS.
+- **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region).
 
 ## Config Summary
 
