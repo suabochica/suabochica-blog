@@ -9,6 +9,18 @@
   padding-inline-start: var(--sua-space-md);
 }
 
+/* Heading anchor links: visible on hover/focus, unobtrusive otherwise. */
+.sua-heading-anchor {
+  margin-inline-end: var(--sua-space-xs);
+  text-decoration: none;
+  opacity: 0.5;
+}
+
+.sua-heading-anchor:hover,
+.sua-heading-anchor:focus {
+  opacity: 1;
+}
+
 /* Disable synthetic weights/italics — the design system ships real axes. */
 .sua-theme {
   font-synthesis: none;
