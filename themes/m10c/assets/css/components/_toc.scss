@@ -11,5 +11,5 @@
   list-style: none;
   padding: 0 0 0 1rem;
   margin: 0;
-  border-left: 0.24rem solid $lightest-color;
+  border-inline-start: var(--sua-space-xs) solid var(--sua-border-strong);
 }

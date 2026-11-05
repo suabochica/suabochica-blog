@@ -1,3 +1,14 @@
 /* Project-level overrides for the m10c theme.
    This file is imported last by the theme's main.scss and wins over the
    theme's empty _extra.scss via Hugo's asset lookup order. */
+
+/* Underline prose links per the design-system contract. */
+.post-content a {
+  text-decoration: underline;
+}
+
+/* Section headings use a terracotta accent instead of the legacy green. */
+.post-content h2 {
+  border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
+  padding-inline-start: var(--sua-space-md);
+}

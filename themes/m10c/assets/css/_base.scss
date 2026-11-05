@@ -8,8 +8,8 @@ html {
 
 body {
   margin: 0;
-  background: $dark-color;
-  color: $light-color;
+  background: var(--sua-canvas);
+  color: var(--sua-text);
   font-size: 1rem;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
@@ -23,7 +23,7 @@ h4,
 h5,
 h6 {
   font-family: "iA Writer Quattro", sans-serif;
-  color: $lightest-color;
+  color: var(--sua-text);
 }
 
 h1 {
@@ -35,7 +35,7 @@ h2 {
   font-size: 1.8rem;
   line-height: 1.3;
   text-wrap: balance;
-  color: $primary-color;
+  color: var(--sua-text);
 }
 
 h3 {
@@ -56,17 +56,17 @@ p {
 }
 
 a {
-  color: $primary-color;
+  color: var(--sua-link);
   transition: color 0.35s;
   text-decoration: none;
 
   &:hover {
-    color: $lightest-color;
+    color: var(--sua-link-hover);
   }
 }
 
 blockquote {
-  border: $primary-color solid medium;
+  border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
   font-style: italic;
   padding: 1rem;
   margin: 1rem 0 2rem;
@@ -83,7 +83,7 @@ blockquote {
 code {
   font-family: "iA Writer Mono", monospace;
   font-size: 1rem;
-  color: rgba($light-color, 0.8);
+  color: color-mix(in srgb, var(--sua-text) 80%, transparent);
 }
 
 pre {
@@ -103,21 +103,23 @@ pre {
 }
 
 table {
-  text-align: center;
+  text-align: start;
 
   th {
-    color: $lightest_color;
+    color: var(--sua-text-muted);
+    background: var(--sua-surface);
+    font-weight: var(--sua-weight-semibold);
   }
 
   td {
-    border: 1px solid;
+    border: var(--sua-border-width) solid var(--sua-border);
   }
 }
 
 ::selection {
-  background: rgba($light-color, 0.25);
+  background: color-mix(in srgb, var(--sua-text) 25%, transparent);
 }
 
 ::-moz-selection {
-  background: rgba($light-color, 0.25);
+  background: color-mix(in srgb, var(--sua-text) 25%, transparent);
 }

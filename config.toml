@@ -41,11 +41,14 @@ theme = "m10c"
     url = "https://linkedin.com/in/slbenitezd"
 
 [params.style]
-  darkestColor = "#3c3836"
-  darkColor = "#282828"
-  lightColor = "#fbf1c7"
-  lightestColor = "#689d6a"
-  primaryColor = "#d65d0e"
+  # Compile-time fallback values only. Runtime theming resolves via
+  # var(--sua-*) tokens from suabochica-design-system.
+  # Dark palette is used as fallback to match the blog's historical identity.
+  darkestColor = "#1f1e1d"
+  darkColor = "#141413"
+  lightColor = "#e9e4dd"
+  lightestColor = "#e9e4dd"
+  primaryColor = "#ffb3ae"
 
 # suabochica-design-system integration (foundations phase).
 # theme = "light" | "dark" | "system"

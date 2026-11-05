@@ -1,5 +1,5 @@
 .post-title {
-  color: $lightest-color;
+  color: var(--sua-text);
 }
 
 .post-content {
@@ -11,8 +11,10 @@
   & > pre,
   .highlight > pre,
   .highlight > div {
-    border-left: 0.4em solid rgba($primary-color, .8);
+    border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
     padding: .5em 1em;
+    background: var(--sua-code-surface);
+    color: var(--sua-on-code);
   }
 
   img {

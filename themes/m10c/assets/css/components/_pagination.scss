@@ -16,9 +16,9 @@
 
   &.active {
     .page-link {
-      color: $lightest-color;
+      color: var(--sua-on-primary);
       border-radius: 2em;
-      background: $primary-color;
+      background: var(--sua-action-primary);
     }
   }
 }
