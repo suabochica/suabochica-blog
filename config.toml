@@ -4,6 +4,8 @@ theme = "m10c"
 [markup]
   [markup.goldmark.renderer]
     unsafe = true
+  [markup.highlight]
+    noClasses = false
 
 [pagination]
   pagerSize = 12
