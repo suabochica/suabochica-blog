@@ -1,0 +1,15 @@
+<article class="sua-surface sua-surface--reading sua-surface--elevation-none sua-surface--radius-card sua-padding-lg" aria-labelledby="article-title">
+  <div class="sua-stack sua-gap-xl sua-stack--vertical sua-article-page__column">
+    <header class="sua-stack sua-gap-lg sua-stack--vertical">
+      <h1 class="sua-heading sua-heading--hero" id="article-title">{{ .Title }}</h1>
+      {{ partial "article-metadata.html" . }}
+    </header>
+    <div class="sua-article-body">{{ .Content }}</div>
+    <footer class="sua-article-page__sign-off" role="group" aria-labelledby="article-author">
+      <div class="sua-stack sua-gap-md sua-stack--vertical">
+        <h2 id="article-author" class="sua-heading sua-heading--md">Sobre el autor</h2>
+        <p class="sua-text sua-text--body">{{ .Site.Params.description }}</p>
+      </div>
+    </footer>
+  </div>
+</article>
