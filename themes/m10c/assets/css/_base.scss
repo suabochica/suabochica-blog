@@ -16,62 +16,62 @@ body {
   overflow-wrap: break-word;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1:not([class*="sua-"]),
+h2:not([class*="sua-"]),
+h3:not([class*="sua-"]),
+h4:not([class*="sua-"]),
+h5:not([class*="sua-"]),
+h6:not([class*="sua-"]) {
   font-family: var(--sua-font-heading);
   color: var(--sua-text);
 }
 
-h1 {
+h1:not([class*="sua-"]) {
   font-size: var(--sua-text-hero-mobile);
   line-height: var(--sua-leading-hero-mobile);
   letter-spacing: var(--sua-tracking-hero-mobile);
 }
 
 @media (min-width: 64rem) {
-  h1 {
+  h1:not([class*="sua-"]) {
     font-size: var(--sua-text-hero);
     line-height: var(--sua-leading-hero);
     letter-spacing: var(--sua-tracking-hero);
   }
 }
 
-h2 {
+h2:not([class*="sua-"]) {
   font-size: var(--sua-text-headline-lg);
   line-height: var(--sua-leading-headline-lg);
   text-wrap: balance;
   color: var(--sua-text);
 }
 
-h3 {
+h3:not([class*="sua-"]) {
   font-size: var(--sua-text-headline-md);
   line-height: var(--sua-leading-headline-md);
   text-wrap: balance;
 }
 
-h4,
-h5,
-h6 {
+h4:not([class*="sua-"]),
+h5:not([class*="sua-"]),
+h6:not([class*="sua-"]) {
   font-size: var(--sua-text-headline-sm);
   line-height: var(--sua-leading-headline-sm);
   text-wrap: balance;
 }
 
-p {
+p:not([class*="sua-"]) {
   margin: var(--sua-space-md) 0 var(--sua-space-xl);
   text-wrap: stable;
 }
 
-ul,
-ol {
+ul:not([class*="sua-"]),
+ol:not([class*="sua-"]) {
   padding-inline-start: var(--sua-space-lg);
 }
 
-a {
+a:not([class*="sua-"]) {
   color: var(--sua-link);
   transition: color var(--sua-motion-duration);
   text-decoration: none;
@@ -81,13 +81,13 @@ a {
   }
 }
 
-blockquote {
+blockquote:not([class*="sua-"]) {
   border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
   font-style: italic;
   padding: var(--sua-space-md);
   margin: var(--sua-space-md) 0 var(--sua-space-xl);
 
-  > p {
+  > p:not([class*="sua-"]) {
     margin: 0;
   }
 }
@@ -96,14 +96,14 @@ blockquote {
 // blocks (like 80% of the size of normal text) and that looks pretty bad with
 // small inline code-blocks in the middle of normal text (mainly because of
 // the very noticeable difference in x-height). This CSS corrects that problem.
-code {
+code:not([class*="sua-"]) {
   font-family: var(--sua-font-body);
   font-size: var(--sua-text-code);
   line-height: var(--sua-leading-code);
   color: color-mix(in srgb, var(--sua-text) 80%, transparent);
 }
 
-pre {
+pre:not([class*="sua-"]) {
   font-family: var(--sua-font-body);
   font-size: var(--sua-text-code);
   line-height: var(--sua-leading-code);
@@ -113,14 +113,14 @@ pre {
   // A larger monospaced block of text (that isn't mixed with normal text)
   // generally looks heavier than normal text with the same font size. For this
   // reason using a smaller monospaced font size makes sense in this situation.
-  code {
+  code:not([class*="sua-"]) {
     font-family: var(--sua-font-body);
     font-size: var(--sua-text-code);
     line-height: var(--sua-leading-code);
   }
 }
 
-table {
+table:not([class*="sua-"]) {
   text-align: start;
 
   th {
