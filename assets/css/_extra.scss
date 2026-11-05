@@ -18,78 +18,25 @@
   font-synthesis: none;
 }
 
-/* Chroma syntax highlighting bound to design-system code tokens. */
-.chroma {
+/* CodeBlock surface: explicit unlayered fallback so the code surface is always
+   distinct from the page canvas (especially critical in light mode, where
+   --sua-on-code and --sua-canvas are both cream). */
+.sua-code-block {
+  background: var(--sua-code-surface);
   color: var(--sua-on-code);
 }
 
-.chroma .k,
-.chroma .kc,
-.chroma .kd,
-.chroma .kn,
-.chroma .kp,
-.chroma .kr,
-.chroma .ow {
-  color: var(--sua-code-keyword);
+/* Chroma token colors for the classes the design-system CodeBlock CSS does not
+   map explicitly. These inherit --sua-on-code by default; declaring them here
+   guards against accidental inheritance of the surrounding prose color. */
+.sua-code-block .nx,
+.sua-code-block .o,
+.sua-code-block .p,
+.sua-code-block .err,
+.sua-code-block .dl {
+  color: var(--sua-on-code);
 }
 
-.chroma .s,
-.chroma .sa,
-.chroma .sb,
-.chroma .sc,
-.chroma .dl,
-.chroma .sd,
-.chroma .s2,
-.chroma .se,
-.chroma .sh,
-.chroma .si,
-.chroma .sx,
-.chroma .sr,
-.chroma .s1,
-.chroma .ss {
-  color: var(--sua-code-string);
-}
-
-.chroma .c,
-.chroma .ch,
-.chroma .cm,
-.chroma .c1,
-.chroma .cs,
-.chroma .cp,
-.chroma .cpf {
-  color: var(--sua-code-comment);
-}
-
-.chroma .o,
-.chroma .na,
-.chroma .nb,
-.chroma .nc,
-.chroma .no,
-.chroma .nd,
-.chroma .ni,
-.chroma .ne,
-.chroma .nf,
-.chroma .nl,
-.chroma .nn,
-.chroma .nt,
-.chroma .nv,
-.chroma .nx,
-.chroma .bp,
-.chroma .vc,
-.chroma .vg,
-.chroma .vi,
-.chroma .vm,
-.chroma .m,
-.chroma .mb,
-.chroma .mf,
-.chroma .mh,
-.chroma .mi,
-.chroma .il,
-.chroma .mo,
-.chroma .err {
-  color: var(--sua-code-symbol);
-}
-
-.chroma .err {
+.sua-code-block .err {
   color: var(--sua-error);
 }
