@@ -46,3 +46,9 @@ theme = "m10c"
   lightColor = "#fbf1c7"
   lightestColor = "#689d6a"
   primaryColor = "#d65d0e"
+
+# suabochica-design-system integration (foundations phase).
+# theme = "light" | "dark" | "system"
+[params.ds]
+  theme = "system"
+  version = "1.0.0"

@@ -1,0 +1,14 @@
+{
+  "name": "suabochica-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "dependencies": {
+    "suabochica-design-system": "1.0.0"
+  },
+  "scripts": {
+    "sync:ds": "node scripts/sync-design-system.mjs",
+    "check:ds": "node scripts/check-design-system.mjs"
+  }
+}

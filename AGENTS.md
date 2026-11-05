@@ -12,6 +12,11 @@ Personal blog by Sergio Benítez (suabochica). Built with **Hugo 0.154.5** using
 hugo server          # Dev server at http://localhost:1313
 rm -rf public resources && hugo   # Clean build (always do this before prod)
 hugo --gc --minify   # Production build (used by Netlify)
+
+# Design system (CSS-only, no React)
+pnpm install         # Install the pinned suabochica-design-system package
+pnpm sync:ds         # Copy dist/styles tree → static/design-system/
+pnpm check:ds        # Verify static/design-system/ matches node_modules
 ```
 
 ## Content Workflow
@@ -62,9 +67,13 @@ src/
     tools/           # 1 org (unpublished)
   security/          # 1 org (unpublished, English)
   storybook/         # 6 org (all published)
+scripts/             # Node helper scripts for syncing the design-system package
+layouts/             # Project-level Hugo templates (baseof.html override for DS boundary)
+static/              # Project-level static assets
+  design-system/     # Copied from suabochica-design-system/dist/styles/ (CSS, fonts, licenses)
 slides/
   clean-arch/        # "Clean Architecture in Node.js" (org + html, RevealJS v4 CDN)
-themes/m10c/         # Theme (7 templates, 12 SCSS files, no project-level layouts/)
+themes/m10c/         # Theme (7 templates, 12 SCSS files)
 public/              # Generated output (gitignored)
 ```
 
@@ -103,10 +112,11 @@ categories = ["optional"]
   - Background: `#282828`, Header bg: `#3c3836`
   - Body text: `#fbf1c7`, Headings: `#689d6a`
   - Links/accent: `#d65d0e`
-- **TOC sidebar**: `baseof.html` modified to use Hugo's `.TableOfContents`
-- **Static assets**: Custom profile image (`sua_profile.jpg`) and favicon (`favicon.ico`) in `themes/m10c/static/`
-- **No project-level** `layouts/`, `static/`, or `shortcodes/` directories exist
-- **`_extra.scss`** is empty — use this for any project-specific CSS
+- **Design system**: `suabochica-design-system@1.0.0` provides CSS tokens, fonts, and future components. The CSS-only tree lives in `static/design-system/`; React is never installed in this repo.
+- **TOC sidebar**: `baseof.html` modified to use Hugo's `.TableOfContents`; a project-level `layouts/_default/baseof.html` now owns the document shell and the DS `.sua-theme` boundary.
+- **Static assets**: Custom profile image (`sua_profile.jpg`) and favicon (`favicon.ico`) in `themes/m10c/static/`; DS fonts/licenses in `static/design-system/`.
+- **Project-level overrides**: `layouts/`, `static/design-system/`, and `assets/css/_extra.scss` are now in use.
+- **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS.
 
 ## Config Summary
 

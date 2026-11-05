@@ -1,0 +1,40 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      suabochica-design-system:
+        specifier: 1.0.0
+        version: 1.0.0
+
+packages:
+
+  classnames@2.5.1:
+    resolution: {integrity: sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow==}
+
+  highlight.js@11.12.0:
+    resolution: {integrity: sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg==}
+    engines: {node: '>=12.0.0'}
+
+  suabochica-design-system@1.0.0:
+    resolution: {integrity: sha512-mQG+6zihVWi0SCHsPmfeL3P1qOD/g8HUs89N0SN1Rt3m3tbs0yW0xaetjzvwxU8WTO3qtOCiuDUaKoBc1KKzpw==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    peerDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1
+
+snapshots:
+
+  classnames@2.5.1: {}
+
+  highlight.js@11.12.0: {}
+
+  suabochica-design-system@1.0.0:
+    dependencies:
+      classnames: 2.5.1
+      highlight.js: 11.12.0
