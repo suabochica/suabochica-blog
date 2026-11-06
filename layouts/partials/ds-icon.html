@@ -1,0 +1,54 @@
+{{- /*
+  Design-system icon partial (React-free).
+
+  Usage:
+    {{ partial "ds-icon.html" (dict "name" "github" "size" "md" "label" "GitHub profile") }}
+
+  Parameters:
+    name  - required, must exist in assets/design-system/icons/manifest.json
+    size  - optional, "sm" | "md" (default) | "lg"
+    label - optional accessible label; when set, the SVG becomes role="img"
+            with aria-label. Omit when the icon is accompanied by visible text.
+
+  Only SVGs from the approved packaged directory are inlined as safeHTML.
+*/ -}}
+{{- $name := .name -}}
+{{- $size := .size | default "md" -}}
+{{- $label := .label | default "" -}}
+{{- $manifestPath := "design-system/icons/manifest.json" -}}
+{{- $manifestAsset := resources.Get $manifestPath -}}
+{{- $valid := false -}}
+{{- $svg := "" -}}
+{{- $error := "" -}}
+
+{{- if $manifestAsset -}}
+  {{- $manifest := $manifestAsset | transform.Unmarshal -}}
+  {{- $valid = in (index $manifest "icons") $name -}}
+{{- else -}}
+  {{- $error = printf "Icon manifest not found at %s" $manifestPath -}}
+{{- end -}}
+
+{{- if $valid -}}
+  {{- $svgAsset := resources.Get (printf "design-system/icons/%s.svg" $name) -}}
+  {{- if $svgAsset -}}
+    {{- $svg = $svgAsset.Content -}}
+  {{- else -}}
+    {{- $error = printf "Icon SVG not found: %s.svg" $name -}}
+  {{- end -}}
+{{- else if eq $error "" -}}
+  {{- $error = printf "Icon name not in manifest: %s" $name -}}
+{{- end -}}
+
+{{- if $svg -}}
+  {{- $class := printf "sua-icon sua-icon--%s" $size -}}
+  {{- $attrs := printf "class=\"%s\" " $class -}}
+  {{- if $label -}}
+    {{- $attrs = printf "%srole=\"img\" aria-label=\"%s\" " $attrs $label -}}
+  {{- else -}}
+    {{- $attrs = printf "%saria-hidden=\"true\" " $attrs -}}
+  {{- end -}}
+  {{- $svgWithAttrs := replaceRE "<svg\\s" (printf "<svg %s" $attrs) $svg 1 -}}
+  {{ safeHTML $svgWithAttrs }}
+{{- else -}}
+  <!-- ds-icon error: {{ $error }} -->
+{{- end -}}

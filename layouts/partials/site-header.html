@@ -1,14 +1,14 @@
 <header class="sua-site-header">
   <div class="sua-container sua-container--site sua-container--gutters sua-site-header__inner">
-    <a class="sua-text-link sua-site-header__brand" href="{{ "" | relURL }}">
+    <a class="sua-site-header__brand" href="{{ "" | relURL }}">
       <span class="sua-site-header__brand-label">{{ .Site.Title }}</span>
       <span class="sua-site-header__brand-dot" aria-hidden="true"></span>
     </a>
     <nav class="sua-nav-link-group sua-site-header__navigation" aria-label="Primary">
-      <ul role="list" class="sua-stack sua-gap-lg sua-stack--horizontal sua-stack--align-start sua-stack--wrap sua-nav-link-group__list">
+      <ul role="list" class="sua-stack sua-stack--vertical sua-stack--align-start sua-stack--justify-start sua-stack--wrap sua-gap-lg sua-nav-link-group__list">
         {{- range .Site.Menus.main }}
         <li class="sua-nav-link-group__item">
-          <a class="sua-text-link sua-nav-link-group__link{{ if $.IsMenuCurrent "main" . }} sua-nav-link-group__link--current{{ end }}" href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>
+          <a class="sua-nav-link-group__link{{ if $.IsMenuCurrent "main" . }} sua-nav-link-group__link--current{{ end }}" href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>
             <span class="sua-nav-link-group__label">{{ .Name }}</span>
           </a>
         </li>

@@ -26,10 +26,11 @@
     display: grid;
     gap: var(--sua-gutter-desktop);
     grid-template-areas: ". post toc";
-    grid-template-columns: 1fr minmax(0, var(--sua-reading)) minmax(15rem, 1fr);
+    grid-template-columns: 1fr minmax(0, 612px) minmax(15rem, 1fr);
   }
 
   .post-container {
+    max-width: 612px;
     padding: 0;
   }
 

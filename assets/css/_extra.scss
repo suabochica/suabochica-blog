@@ -5,8 +5,13 @@
 /* Section headings use a terracotta accent instead of the legacy green.
    The DS ArticleBody handles typography; this adds the blog's sectional marker. */
 .sua-article-body h2 {
+  color: var(--sua-heading-h2-color);
   border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
   padding-inline-start: var(--sua-space-md);
+}
+
+.sua-article-body h3 {
+  color: var(--sua-heading-h3-color);
 }
 
 /* Heading anchor links: visible on hover/focus, unobtrusive otherwise. */
@@ -32,11 +37,26 @@
   font-synthesis: none;
 }
 
+/* Site footer: simple top keyline using DS tokens.
+   The DS does not ship a SiteFooter molecule; this composes Container + NavLinkGroup + Icon. */
+.sua-site-footer {
+  padding-block: var(--sua-space-lg);
+  border-block-start: var(--sua-border-width) solid var(--sua-border);
+}
+
+.sua-site-footer .sua-nav-link-group__link {
+  border-block-end: 0;
+}
+
 /* CodeBlock surface: explicit unlayered fallback so the code surface is always
    distinct from the page canvas (especially critical in light mode, where
    --sua-on-code and --sua-canvas are both cream). */
 .sua-code-block {
   background: var(--sua-code-surface);
+  color: var(--sua-on-code);
+}
+
+.sua-code-block code {
   color: var(--sua-on-code);
 }
 

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       suabochica-design-system:
-        specifier: 1.0.0
-        version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.2.0
+        version: 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       sass:
         specifier: ^1.107.1
@@ -158,8 +158,8 @@ packages:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
 
-  suabochica-design-system@1.0.0:
-    resolution: {integrity: sha512-mQG+6zihVWi0SCHsPmfeL3P1qOD/g8HUs89N0SN1Rt3m3tbs0yW0xaetjzvwxU8WTO3qtOCiuDUaKoBc1KKzpw==}
+  suabochica-design-system@1.2.0:
+    resolution: {integrity: sha512-4R4cssuShLX5GTdl7ukbak+aESpX8pd6JBYfy+9mP/G+08gkm6cc4CO/B5pASvJNbqdeVNywB0HzvXzHwYQ7ug==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       react: 19.3.1
@@ -272,7 +272,7 @@ snapshots:
 
   source-map-js@1.2.2: {}
 
-  suabochica-design-system@1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  suabochica-design-system@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       classnames: 2.5.1
       highlight.js: 11.12.0

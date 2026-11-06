@@ -1,0 +1,6 @@
+{
+  "source": "https://github.com/iconoir-icons/iconoir/tree/v7.12.2/icons/regular",
+  "version": "7.12.2",
+  "style": "regular",
+  "icons": ["mail-out", "phone-income", "post", "page-star", "github", "linkedin", "x", "instagram", "home"]
+}

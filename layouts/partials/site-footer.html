@@ -1,0 +1,19 @@
+{{- $iconMap := dict "porfolio" "home" "github" "github" "twitter" "x" "instagram" "instagram" "linkedin" "linkedin" -}}
+<footer class="sua-site-footer">
+  <div class="sua-container sua-container--site sua-container--gutters">
+    {{- with .Site.Params.social }}
+    <nav aria-label="Social">
+      <ul role="list" class="sua-stack sua-stack--horizontal sua-stack--align-center sua-stack--justify-center sua-gap-lg sua-nav-link-group__list">
+        {{- range . }}
+        {{- $iconName := index $iconMap .name | default .name }}
+        <li class="sua-nav-link-group__item">
+          <a class="sua-nav-link-group__link" href="{{ .url }}" target="_blank" rel="noreferrer noopener" aria-label="{{ .name }}">
+            {{ partial "ds-icon.html" (dict "name" $iconName "size" "md" "label" .name) }}
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+    </nav>
+    {{- end }}
+  </div>
+</footer>

@@ -1,6 +1,8 @@
 <div class="sua-stack sua-gap-md sua-stack--horizontal sua-stack--align-center sua-stack--wrap">
   {{- with .Params.tags }}
-  <p class="sua-text sua-text--label-caps sua-article-page__topic">{{ index . 0 }}</p>
+  <span class="sua-badge sua-badge--neutral sua-article-page__topic">
+    <span class="sua-badge__label">{{ index . 0 }}</span>
+  </span>
   {{- end }}
   <ul role="list" aria-label="Article details" class="sua-stack sua-gap-md sua-stack--horizontal sua-stack--wrap sua-metadata-row">
     <li class="sua-metadata-row__item">
