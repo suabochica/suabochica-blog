@@ -15,9 +15,191 @@
     {{ $dsVersion := .Site.Params.ds.version | default "1.0.0" }}
     <link rel="stylesheet" href="{{ printf "%s?v=%s" $dsCss $dsVersion }}" />
 
+
+
     {{ template "_internal/google_analytics.html" . }}
     {{ template "_internal/twitter_cards.html" . }}
     {{ template "_internal/opengraph.html" . }}
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try {
+          stored = localStorage.getItem('sua-theme');
+        } catch (e) {}
+        var theme = stored || '{{ .Site.Params.ds.theme | default "system" }}';
+        root.setAttribute('data-theme', theme);
+
+        function applyTheme(value) {
+          root.setAttribute('data-theme', value);
+          try {
+            localStorage.setItem('sua-theme', value);
+          } catch (e) {}
+        }
+
+        var icons = {
+          light: {{ partial "ds-icon.html" (dict "name" "sun-light" "size" "sm") | jsonify | safeJS }},
+          dark: {{ partial "ds-icon.html" (dict "name" "half-moon" "size" "sm") | jsonify | safeJS }},
+          system: {{ partial "ds-icon.html" (dict "name" "computer" "size" "sm") | jsonify | safeJS }}
+        };
+        var labels = { light: 'Claro', dark: 'Oscuro', system: 'Sistema' };
+
+        function updateTrigger(trigger, value) {
+          var iconWrap = trigger.querySelector('[data-theme-trigger-icon]');
+          var valueWrap = trigger.querySelector('[data-theme-trigger-value]');
+          if (iconWrap) iconWrap.innerHTML = icons[value] || icons.system;
+          if (valueWrap) valueWrap.textContent = labels[value] || labels.system;
+        }
+
+        function updateOptions(listbox, value) {
+          Array.from(listbox.querySelectorAll('[role="option"]')).forEach(function (option) {
+            var selected = option.getAttribute('data-value') === value;
+            option.setAttribute('aria-selected', selected ? 'true' : 'false');
+            option.classList.toggle('sua-dropdown__option--active', false);
+          });
+        }
+
+        function closeListbox(trigger, listbox) {
+          listbox.setAttribute('hidden', '');
+          trigger.setAttribute('aria-expanded', 'false');
+          trigger.focus();
+        }
+
+        function openListbox(trigger, listbox) {
+          listbox.removeAttribute('hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+          var active = listbox.querySelector('[aria-selected="true"]') || listbox.firstElementChild;
+          if (active) active.classList.add('sua-dropdown__option--active');
+        }
+
+        function getActiveIndex(options) {
+          for (var i = 0; i < options.length; i++) {
+            if (options[i].classList.contains('sua-dropdown__option--active')) return i;
+          }
+          return -1;
+        }
+
+        function setActive(options, index) {
+          options.forEach(function (opt) { opt.classList.remove('sua-dropdown__option--active'); });
+          var next = options[index];
+          if (next) {
+            next.classList.add('sua-dropdown__option--active');
+            next.scrollIntoView({ block: 'nearest' });
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          var dropdown = document.querySelector('[data-theme-dropdown]');
+          if (!dropdown) return;
+
+          var trigger = dropdown.querySelector('[data-theme-trigger]');
+          var listbox = dropdown.querySelector('[data-theme-listbox]');
+          var fallback = dropdown.querySelector('[data-theme-picker]');
+          var options = Array.from(listbox.querySelectorAll('[role="option"]'));
+
+          if (trigger && listbox) {
+            trigger.removeAttribute('hidden');
+            if (fallback) fallback.setAttribute('hidden', '');
+          }
+
+          function commit(value) {
+            applyTheme(value);
+            updateTrigger(trigger, value);
+            updateOptions(listbox, value);
+            closeListbox(trigger, listbox);
+          }
+
+          updateTrigger(trigger, theme);
+          updateOptions(listbox, theme);
+          if (fallback) fallback.value = theme;
+
+          trigger.addEventListener('click', function () {
+            var expanded = trigger.getAttribute('aria-expanded') === 'true';
+            if (expanded) {
+              closeListbox(trigger, listbox);
+            } else {
+              openListbox(trigger, listbox);
+            }
+          });
+
+          options.forEach(function (option) {
+            option.addEventListener('click', function () {
+              commit(option.getAttribute('data-value'));
+            });
+            option.addEventListener('mouseenter', function () {
+              options.forEach(function (opt) { opt.classList.remove('sua-dropdown__option--active'); });
+              option.classList.add('sua-dropdown__option--active');
+            });
+          });
+
+          dropdown.addEventListener('keydown', function (e) {
+            var expanded = trigger.getAttribute('aria-expanded') === 'true';
+            var activeIndex = getActiveIndex(options);
+
+            if (!expanded) {
+              if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openListbox(trigger, listbox);
+              }
+              return;
+            }
+
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closeListbox(trigger, listbox);
+              return;
+            }
+            if (e.key === 'Tab') {
+              closeListbox(trigger, listbox);
+              return;
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              var active = options[activeIndex];
+              if (active) commit(active.getAttribute('data-value'));
+              return;
+            }
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              var next = activeIndex + 1;
+              if (next >= options.length) next = 0;
+              setActive(options, next);
+              return;
+            }
+            if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              var prev = activeIndex - 1;
+              if (prev < 0) prev = options.length - 1;
+              setActive(options, prev);
+              return;
+            }
+            if (e.key === 'Home') {
+              e.preventDefault();
+              setActive(options, 0);
+              return;
+            }
+            if (e.key === 'End') {
+              e.preventDefault();
+              setActive(options, options.length - 1);
+              return;
+            }
+          });
+
+          document.addEventListener('click', function (e) {
+            if (!dropdown.contains(e.target)) {
+              closeListbox(trigger, listbox);
+            }
+          });
+
+          if (fallback) {
+            fallback.addEventListener('change', function () {
+              commit(fallback.value);
+            });
+          }
+        });
+      })();
+    </script>
 
   </head>
   <body>

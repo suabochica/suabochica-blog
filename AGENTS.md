@@ -114,14 +114,14 @@ categories = ["optional"]
   - Background: `#282828`, Header bg: `#3c3836`
   - Body text: `#fbf1c7`, Headings: `#689d6a`
   - Links/accent: `#d65d0e`
-- **Design system**: `suabochica-design-system@1.2.0` provides CSS tokens, fonts, components, and icons. The CSS-only tree lives in `static/design-system/`; curated SVG icons live in `assets/design-system/icons/`; React is never installed in this repo.
+- **Design system**: `suabochica-design-system@1.4.0` provides CSS tokens, fonts, components, and icons. The CSS-only tree lives in `static/design-system/`; curated SVG icons live in `assets/design-system/icons/`; React is never installed in this repo.
 - **TOC sidebar / 612px reading column**: `baseof.html` owns the document shell; on large screens the desktop grid fixes the reading column at 612px and places the TOC sidebar on the right. The TOC is rendered only on single posts (`IsPage` + `Type == "post"`).
 - **Article surface**: posts and summary cards use `sua-surface--paper` so the reading surfaces sit on the cream canvas instead of the white reading surface.
 - **Static assets**: Custom profile image (`sua_profile.jpg`) and favicon (`favicon.ico`) in `themes/m10c/static/`; DS fonts/licenses in `static/design-system/`.
 - **Project-level overrides**: `layouts/`, `static/design-system/`, and `assets/css/_extra.scss` are now in use.
 - **`_extra.scss`** at `assets/css/_extra.scss` is the project-level override surface for theme-specific CSS. It also restores the DS code-block text color (`--sua-on-code`) because the theme's base `code` rule was overriding it inside `.sua-code-block`.
 - **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region); `layouts/_markup/render-heading.html` adds stable IDs and anchor links to headings.
-- **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar.
+- **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar and includes an icon-driven theme picker (light/dark/system) using `layouts/partials/theme-selector.html`; the selected value persists to `localStorage` and updates `<html data-theme>`.
 - **Icons**: `layouts/partials/ds-icon.html` inlines approved SVGs from `assets/design-system/icons/` with `sua-icon` sizing classes; `layouts/partials/site-footer.html` exposes social links as icon-only anchors.
 - **Vendored theme fixes**: `themes/m10c/layouts/partials/icon.html` was updated to use `hugo.Data` instead of the deprecated `.Site.Data`.
 - **Shortcodes**: `layouts/shortcodes/table.html` wraps markdown tables in `.sua-article-scroll-region` for horizontal scrolling.

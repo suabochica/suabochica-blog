@@ -1,0 +1,44 @@
+{{- /*
+  Theme selector dropdown for the DS SiteHeader (React-free).
+
+  Uses DS Dropdown CSS classes and inlined DS icons. The native <select>
+  remains as a noscript fallback; JavaScript enhances it into a custom
+  trigger/listbox with sun/moon/computer icons.
+*/ -}}
+{{- $label := "Tema" -}}
+{{- $options := slice
+  (dict "value" "light" "label" "Claro" "icon" "sun-light")
+  (dict "value" "dark" "label" "Oscuro" "icon" "half-moon")
+  (dict "value" "system" "label" "Sistema" "icon" "computer")
+-}}
+<div class="sua-dropdown sua-site-header__theme" data-theme-dropdown>
+  <span class="sua-dropdown__label" id="theme-label">{{ $label }}</span>
+
+  {{/* Enhanced trigger/listbox (requires JS). */}}
+  <button type="button" class="sua-dropdown__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-listbox" aria-labelledby="theme-label theme-value" data-theme-trigger hidden>
+    <span class="sua-dropdown__trigger-icon" aria-hidden="true" data-theme-trigger-icon>
+      {{ partial "ds-icon.html" (dict "name" "computer" "size" "sm") }}
+    </span>
+    <span class="sua-dropdown__trigger-value" id="theme-value" data-theme-trigger-value>Sistema</span>
+    <span class="sua-dropdown__caret" aria-hidden="true"></span>
+  </button>
+
+  <ul class="sua-dropdown__list" id="theme-listbox" role="listbox" aria-labelledby="theme-label" data-theme-listbox data-align="end" hidden>
+    {{- range $options }}
+    <li class="sua-dropdown__option" role="option" data-value="{{ .value }}" aria-selected="{{ if eq .value "system" }}true{{ else }}false{{ end }}">
+      <span class="sua-dropdown__option-icon" aria-hidden="true">
+        {{ partial "ds-icon.html" (dict "name" .icon "size" "sm") }}
+      </span>
+      <span class="sua-dropdown__option-label">{{ .label }}</span>
+      <span class="sua-dropdown__option-check" aria-hidden="true">✓</span>
+    </li>
+    {{- end }}
+  </ul>
+
+  {{/* Native fallback for noscript / no-JS. */}}
+  <select class="sua-dropdown__fallback" aria-labelledby="theme-label" name="theme" data-theme-picker>
+    {{- range $options }}
+    <option value="{{ .value }}"{{ if eq .value "system" }} selected{{ end }}>{{ .label }}</option>
+    {{- end }}
+  </select>
+</div>
