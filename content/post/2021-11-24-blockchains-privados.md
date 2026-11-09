@@ -14,7 +14,7 @@ La cadena de bloques puede ser pública o privada. Por eso, primero hay que revi
 
 Las cadenas de bloques privadas se determinan por los permisos, la escalabilidad, la vulnerabilidad y el cumplimiento normativo.
 
-![Cadenas de bloques privadas vs. cadenas de bloques públicas](../../images/blockchain/21-public-vs-private-blockchain.png "Cadenas de bloques privadas vs. cadenas de bloques públicas")
+![Cadenas de bloques privadas vs. cadenas de bloques públicas](../../images/blockchain/21-public-vs-private-blockchains.webp "Cadenas de bloques privadas vs. cadenas de bloques públicas")
 
 Las cadenas de bloques públicas no piden permisos. Cualquiera puede unirse y participar, como pasa en una red de pruebas pública o en Bitcoin.
 
