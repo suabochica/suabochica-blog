@@ -10,8 +10,5 @@
   "scripts": {
     "sync:ds": "node scripts/sync-design-system.mjs",
     "check:ds": "node scripts/check-design-system.mjs"
-  },
-  "devDependencies": {
-    "sass": "^1.107.1"
   }
 }

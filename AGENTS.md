@@ -19,7 +19,7 @@ pnpm sync:ds         # Copy dist/styles tree → static/design-system/ and dist/
 pnpm check:ds        # Verify static/design-system/ and assets/design-system/icons/ match node_modules
 ```
 
-Hugo uses the Dart Sass transpiler for `main.scss`; `sass` is installed as a dev dependency and resolved from `node_modules/.bin`.
+Hugo uses the Dart Sass transpiler for `main.scss`, which requires the **native** Dart Sass binary (`sass --embedded`). The npm `sass` package is pure-JS and cannot serve Hugo. Locally it lives at `~/.local/dart-sass/sass` (on PATH); Netlify downloads the official `dart-sass-1.107.1-linux-x64` release in its build command (`netlify.toml`).
 
 ## Content Workflow
 

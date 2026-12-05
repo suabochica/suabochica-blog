@@ -1,6 +1,6 @@
 [build]
   publish = "public"
-  command = "npm i -g pnpm@11.25.0 && pnpm install --frozen-lockfile && hugo --gc --minify"
+  command = "mkdir -p $HOME/.local && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.107.1/dart-sass-1.107.1-linux-x64.tar.gz | tar -xz -C $HOME/.local && export PATH=$HOME/.local/dart-sass:$PATH && npx -y pnpm@11.25.0 install --frozen-lockfile && hugo --gc --minify"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -12,20 +12,20 @@
   HUGO_ENABLEGITINFO = "true"
 
 [context.split1]
-  command = "npm i -g pnpm@11.25.0 && pnpm install --frozen-lockfile && hugo --gc --minify --enableGitInfo"
+  command = "mkdir -p $HOME/.local && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.107.1/dart-sass-1.107.1-linux-x64.tar.gz | tar -xz -C $HOME/.local && export PATH=$HOME/.local/dart-sass:$PATH && npx -y pnpm@11.25.0 install --frozen-lockfile && hugo --gc --minify --enableGitInfo"
 
 [context.split1.environment]
   HUGO_VERSION = "0.154.5"
   HUGO_ENV = "production"
 
 [context.deploy-preview]
-  command = "npm i -g pnpm@11.25.0 && pnpm install --frozen-lockfile && hugo --gc --minify --buildFuture -b $DEPLOY_PRIME_URL"
+  command = "mkdir -p $HOME/.local && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.107.1/dart-sass-1.107.1-linux-x64.tar.gz | tar -xz -C $HOME/.local && export PATH=$HOME/.local/dart-sass:$PATH && npx -y pnpm@11.25.0 install --frozen-lockfile && hugo --gc --minify --buildFuture -b $DEPLOY_PRIME_URL"
 
 [context.deploy-preview.environment]
   HUGO_VERSION = "0.154.5"
 
 [context.branch-deploy]
-  command = "npm i -g pnpm@11.25.0 && pnpm install --frozen-lockfile && hugo --gc --minify -b $DEPLOY_PRIME_URL"
+  command = "mkdir -p $HOME/.local && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.107.1/dart-sass-1.107.1-linux-x64.tar.gz | tar -xz -C $HOME/.local && export PATH=$HOME/.local/dart-sass:$PATH && npx -y pnpm@11.25.0 install --frozen-lockfile && hugo --gc --minify -b $DEPLOY_PRIME_URL"
 
 [context.branch-deploy.environment]
   HUGO_VERSION = "0.154.5"
