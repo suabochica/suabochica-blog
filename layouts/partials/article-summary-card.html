@@ -1,4 +1,4 @@
-{{- $titleId := printf "card-title-%s" (.File.UniqueID | default (delimit (shuffle (seq 1 100000)) "")) -}}
+{{- $titleId := printf "card-title-%s" (md5 .RelPermalink) -}}
 <article class="sua-article-card sua-surface sua-surface--paper sua-surface--elevation-card sua-surface--radius-card sua-padding-lg" aria-labelledby="{{ $titleId }}">
   <div class="sua-stack sua-gap-md sua-stack--vertical">
     <ul role="list" aria-label="Article details" class="sua-stack sua-stack--horizontal sua-stack--align-center sua-gap-md sua-metadata-row">
