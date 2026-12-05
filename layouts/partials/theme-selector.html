@@ -12,10 +12,8 @@
   (dict "value" "system" "label" "Sistema" "icon" "computer")
 -}}
 <div class="sua-dropdown sua-site-header__theme" data-theme-dropdown>
-  <span class="sua-dropdown__label" id="theme-label">{{ $label }}</span>
-
   {{/* Enhanced trigger/listbox (requires JS). */}}
-  <button type="button" class="sua-dropdown__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-listbox" aria-labelledby="theme-label theme-value" data-theme-trigger hidden>
+  <button type="button" class="sua-dropdown__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-listbox" aria-label="{{ $label }}" data-theme-trigger hidden>
     <span class="sua-dropdown__trigger-icon" aria-hidden="true" data-theme-trigger-icon>
       {{ partial "ds-icon.html" (dict "name" "computer" "size" "sm") }}
     </span>
@@ -23,7 +21,7 @@
     <span class="sua-dropdown__caret" aria-hidden="true"></span>
   </button>
 
-  <ul class="sua-dropdown__list" id="theme-listbox" role="listbox" aria-labelledby="theme-label" data-theme-listbox data-align="end" hidden>
+  <ul class="sua-dropdown__list" id="theme-listbox" role="listbox" aria-label="{{ $label }}" data-theme-listbox data-align="end" hidden>
     {{- range $options }}
     <li class="sua-dropdown__option" role="option" data-value="{{ .value }}" aria-selected="{{ if eq .value "system" }}true{{ else }}false{{ end }}">
       <span class="sua-dropdown__option-icon" aria-hidden="true">
@@ -36,7 +34,7 @@
   </ul>
 
   {{/* Native fallback for noscript / no-JS. */}}
-  <select class="sua-dropdown__fallback" aria-labelledby="theme-label" name="theme" data-theme-picker>
+  <select class="sua-dropdown__fallback" aria-label="{{ $label }}" name="theme" data-theme-picker>
     {{- range $options }}
     <option value="{{ .value }}"{{ if eq .value "system" }} selected{{ end }}>{{ .label }}</option>
     {{- end }}

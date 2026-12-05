@@ -199,6 +199,97 @@
           }
         });
       })();
+
+      (function () {
+        function init() {
+          var toc = document.querySelector('[data-toc]');
+          if (!toc) return;
+          var body = toc.querySelector('[data-toc-body]');
+          var toggle = toc.querySelector('[data-toc-toggle]');
+          if (!body || !toggle) return;
+
+          var collapsed = false;
+          try { collapsed = localStorage.getItem('sua-toc') === 'collapsed'; } catch (e) {}
+
+          function apply(value) {
+            collapsed = value;
+            body.hidden = value;
+            toc.toggleAttribute('data-collapsed', value);
+            toggle.setAttribute('aria-expanded', value ? 'false' : 'true');
+            toggle.setAttribute('aria-label', value ? 'Mostrar el índice' : 'Ocultar el índice');
+            try { localStorage.setItem('sua-toc', value ? 'collapsed' : 'expanded'); } catch (e) {}
+            if (!value) revealActive();
+          }
+
+          toggle.removeAttribute('hidden');
+          apply(collapsed);
+
+          toggle.addEventListener('click', function () {
+            apply(!collapsed);
+          });
+
+          var byId = {};
+          Array.prototype.forEach.call(body.querySelectorAll('a[href^="#"]'), function (link) {
+            byId[decodeURIComponent(link.hash.slice(1))] = link;
+          });
+          var headings = Array.prototype.filter.call(
+            document.querySelectorAll('.sua-article-body :where(h2, h3)[id]'),
+            function (heading) { return byId[heading.id]; }
+          );
+          if (!headings.length) return;
+
+          var activeLink = null;
+          function setActive(id) {
+            if (activeLink) activeLink.classList.remove('toc-link--active');
+            activeLink = byId[id];
+            if (activeLink) activeLink.classList.add('toc-link--active');
+          }
+
+          function revealActive() {
+            if (!activeLink) return;
+            var container = toc;
+            var linkTop = activeLink.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+            var viewTop = container.scrollTop;
+            var viewBottom = viewTop + container.clientHeight;
+            var itemBottom = linkTop + activeLink.getBoundingClientRect().height;
+            if (linkTop < viewTop || itemBottom > viewBottom) {
+              container.scrollTop = linkTop - container.clientHeight / 2;
+            }
+          }
+
+          function update() {
+            var offset = 96;
+            var current = headings[0].id;
+            for (var i = 0; i < headings.length; i++) {
+              if (headings[i].getBoundingClientRect().top <= offset) {
+                current = headings[i].id;
+              } else {
+                break;
+              }
+            }
+            setActive(current);
+          }
+
+          var ticking = false;
+          document.addEventListener('scroll', function () {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(function () {
+                update();
+                ticking = false;
+              });
+            }
+          }, { passive: true });
+
+          update();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
+      })();
     </script>
 
   </head>
@@ -213,14 +304,16 @@
       {{ if and .IsPage (eq .Type "post") }}
       <aside class="toc-container">
         {{ block "toc" . }}
-          <nav class="toc">
-            <h4>En esta página</h4>
-            <h5>{{.Title}}</h5>
-            <ul class="toc-list">
-              <li class="toc-list-item">
-                <a class="toc-link" href="{{ .Permalink }}">{{ .TableOfContents }}</a>
-              </li>
-            </ul>
+          <nav class="toc" data-toc aria-labelledby="toc-title">
+            <div class="toc__header">
+              <h4 id="toc-title">En esta página</h4>
+              <button type="button" class="toc__toggle" aria-expanded="true" aria-controls="toc-body" aria-label="Ocultar el índice" data-toc-toggle hidden>
+                <span class="sua-dropdown__caret" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="toc__body" id="toc-body" data-toc-body>
+              {{ .TableOfContents }}
+            </div>
           </nav>
         {{ end }}
       </aside>

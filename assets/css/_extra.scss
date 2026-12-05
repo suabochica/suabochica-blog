@@ -32,6 +32,172 @@
   padding-inline-start: 0;
 }
 
+/* Keep the reading column unframed and give long-form posts a little more room. */
+.post-container {
+  max-width: 640px;
+}
+
+/* Single width authority: the body-grid-container track sizes the reading
+   column, so the DS reading measure (min(80ch, 48rem) = 720px) must not
+   re-cap the article column underneath it. */
+.sua-article-page__column,
+.sua-article-body {
+  max-inline-size: none;
+}
+
+.post-container > .sua-surface {
+  border: 0;
+}
+
+@media (min-width: 64rem) {
+  .body-grid-container {
+    grid-template-columns: 1fr minmax(0, 640px) minmax(15rem, 1fr);
+  }
+
+  .post-container {
+    max-width: 640px;
+  }
+}
+
+/* Wide screens: widen the reading column and keep the TOC sidebar roomy. */
+@media (min-width: 75rem) {
+  .body-grid-container {
+    grid-template-columns: 1fr minmax(0, 820px) minmax(15rem, 1fr);
+  }
+
+  .post-container {
+    max-width: 820px;
+  }
+}
+
+/* Theme selector renders after the nav links (Blog, Tags) in the DOM; on
+   desktop the side tracks are equalized so the nav is centered and the
+   selector stays right-most. */
+@media (min-width: 64rem) {
+  .sua-site-header__inner:has(.sua-site-header__theme) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .sua-site-header__inner:has(.sua-site-header__theme) .sua-site-header__navigation {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .sua-site-header__theme {
+    grid-column: 3;
+    grid-row-start: 1;
+  }
+}
+
+/* Center the nav row on small screens (it spans its own grid row there). */
+.sua-site-header__navigation {
+  justify-self: center;
+}
+
+/* TOC sidebar: Strapi-docs-style outline. The h4 title keeps the DS topic
+   accent; entries lose bullets, highlight the section in view, and the aside
+   can be collapsed via the header button (state persists to localStorage). */
+.toc h4 {
+  color: var(--sua-topic);
+}
+
+/* Keep scroll anchoring off the sticky aside so collapsing/expanding the TOC
+   never adjusts the page scroll position. */
+.toc {
+  overflow-anchor: none;
+}
+
+.toc__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sua-space-sm);
+  margin: 0 0 var(--sua-space-md);
+}
+
+.toc h4 {
+  margin: 0;
+}
+
+/* Collapsed: everything but the toggle button disappears. */
+.toc[data-collapsed] .toc__header h4,
+.toc[data-collapsed] .toc__body {
+  display: none;
+}
+
+.toc[data-collapsed] .toc__header {
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.toc__toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--sua-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  padding: var(--sua-space-xs);
+  margin-inline-end: 1ch;
+  border-radius: var(--sua-radius-control);
+  transition: color var(--sua-motion-duration);
+
+  &:hover {
+    color: var(--sua-text);
+    background: var(--sua-surface);
+  }
+
+  &:focus-visible {
+    outline: var(--sua-focus-width) solid var(--sua-focus);
+    outline-offset: var(--sua-focus-offset);
+  }
+
+  .sua-dropdown__caret {
+    transition: transform var(--sua-motion-duration);
+  }
+
+  &[aria-expanded='false'] .sua-dropdown__caret {
+    transform: translateY(-25%) rotate(-45deg);
+  }
+}
+
+.toc__body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--sua-space-md);
+  border-inline-start: var(--sua-border-width) solid var(--sua-border-strong);
+}
+
+.toc__body ul ul {
+  margin: 0;
+  padding: 0 0 0 var(--sua-space-md);
+  border-inline-start: 0;
+}
+
+.toc__body a {
+  display: inline-block;
+  padding-block: var(--sua-space-xs);
+  color: var(--sua-text-muted);
+  font-size: var(--sua-text-small);
+  line-height: calc(var(--sua-text-small) + 1px);
+  text-decoration: none;
+  transition: color var(--sua-motion-duration);
+
+  &:hover {
+    color: var(--sua-text);
+  }
+}
+
+.toc__body a.toc-link--active {
+  color: var(--sua-heading-h2-color);
+  font-weight: var(--sua-weight-semibold);
+}
+
+/* Figures: extra breathing room above images, on the DS spacing scale. */
+.sua-article-body figure {
+  margin-block-start: var(--sua-space-xl);
+}
+
 /* Disable synthetic weights/italics — the design system ships real axes. */
 .sua-theme {
   font-synthesis: none;

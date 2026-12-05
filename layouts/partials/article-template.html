@@ -8,7 +8,7 @@
     <footer class="sua-article-page__sign-off" role="group" aria-labelledby="article-author">
       <div class="sua-stack sua-gap-md sua-stack--vertical">
         <h2 id="article-author" class="sua-heading sua-heading--md">Sobre el autor</h2>
-        <p class="sua-text sua-text--body">{{ .Site.Params.description }}</p>
+        <p class="sua-text sua-text--body">{{ .Site.Params.authorBio | default .Site.Params.description }}</p>
       </div>
     </footer>
   </div>

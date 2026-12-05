@@ -1,4 +1,4 @@
 allowBuilds:
   '@parcel/watcher': true
 minimumReleaseAgeExclude:
-  - suabochica-design-system@1.2.0 || 1.4.0
+  - suabochica-design-system@1.2.0 || 1.4.0 || 1.4.3

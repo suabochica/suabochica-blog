@@ -23,6 +23,7 @@ theme = "m10c"
 [params]
   author = "Sergio Benítez"
   description = "Desarrollador de Software con más de 11 años de experiencia."
+  authorBio = "Ingeniero de Software con más de 11 años de experiencia diseñando, desarrollando y escalando aplicaciones web, plataformas y productos digitales. Me apasiona conectar la visión de producto, la experiencia de usuario y la ejecución técnica, transformando desafíos complejos de negocio en soluciones escalables, mantenibles y de alto impacto."
   avatar = "/sua-bg-texture-me-gray.png"
   favicon = "/favicon.ico"
   menu_item_separator = " - "
@@ -56,4 +57,4 @@ theme = "m10c"
 # theme = "light" | "dark" | "system"
 [params.ds]
   theme = "system"
-  version = "1.4.0"
+  version = "1.4.3"

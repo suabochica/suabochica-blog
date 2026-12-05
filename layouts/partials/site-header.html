@@ -1,10 +1,9 @@
 <header class="sua-site-header">
   <div class="sua-container sua-container--site sua-container--gutters sua-site-header__inner">
     <a class="sua-text-link sua-site-header__brand" href="{{ "" | relURL }}">
-      <span class="sua-site-header__brand-label">{{ .Site.Title }}</span>
-      <span class="sua-site-header__brand-dot" aria-hidden="true"></span>
+      <img class="sua-site-header__portrait" src="{{ "sua_profile.jpg" | relURL }}" alt="{{ .Site.Params.author }}">
+
     </a>
-    {{ partial "theme-selector.html" . }}
     <nav class="sua-nav-link-group sua-site-header__navigation" aria-label="Primary">
       <ul role="list" class="sua-stack sua-stack--vertical sua-stack--align-start sua-stack--justify-start sua-stack--wrap sua-gap-lg sua-nav-link-group__list">
         {{- range .Site.Menus.main }}
@@ -16,5 +15,6 @@
         {{- end }}
       </ul>
     </nav>
+    {{ partial "theme-selector.html" . }}
   </div>
 </header>
