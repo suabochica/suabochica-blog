@@ -1,0 +1,25 @@
+{{- /*
+  Configuración de Wompi resuelta para la página actual.
+
+  Devuelve un dict con:
+    enabled     - true si hay una public key configurada (el panel se dibuja)
+    publicKey   - la public key del comercio (la única credencial pública)
+    environment - "sandbox" | "production"
+
+  Los valores llegan por [params.wompi] en config.toml. El build de Netlify
+  puede sobrescribirlos con las variables de entorno HUGO_PARAMS_WOMPI_PUBLICKEY
+  y HUGO_PARAMS_WOMPI_ENVIRONMENT, así que cambiar de ambiente es una variable
+  y un redespliegue, sin tocar el repo.
+
+  Hugo normaliza a minúsculas las claves de configuración, así que la public
+  key vive en params.wompi.publickey (no "publicKey"). El índice es
+  insensible a mayúsculas solo para las claves de primer nivel de params;
+  dentro de params.wompi hay que usar la clave ya normalizada.
+
+  Las credenciales secretas (private key, integrity secret, events secret)
+  nunca se leen aquí: solo viven en el backend.
+*/ -}}
+{{- $configured := .Site.Params.wompi | default dict -}}
+{{- $environment := index $configured "environment" | default "sandbox" -}}
+{{- $publicKey := index $configured "publickey" | default "" -}}
+{{- return dict "enabled" (ne $publicKey "") "publicKey" $publicKey "environment" $environment -}}

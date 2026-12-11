@@ -58,3 +58,20 @@ theme = "m10c"
 [params.ds]
   theme = "system"
   version = "1.4.3"
+
+# Integración con Wompi (ReaderSupport).
+# La public key NO es un secreto: es la única credencial de Wompi que puede
+# llegar al navegador (el widget la necesita). Las credenciales secretas
+# (private key, integrity secret, events secret) solo existen como variables
+# de entorno y las lee el backend; nunca van en el repo.
+#
+# En el build, Netlify puede sobrescribir estos dos valores con
+# HUGO_PARAMS_WOMPI_PUBLICKEY y HUGO_PARAMS_WOMPI_ENVIRONMENT, así que
+# cambiar de ambiente es una variable y un redespliegue, sin tocar el repo.
+# Ver docs/wompi-setup.md.
+[params.wompi]
+  # "sandbox" | "production"
+  environment = "sandbox"
+  # Public key del comercio (pub_test_... / pub_prod_...). Vacío = panel de
+  # aportes deshabilitado.
+  publicKey = ""

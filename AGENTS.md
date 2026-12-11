@@ -17,6 +17,7 @@ hugo --gc --minify   # Production build (used by Netlify)
 pnpm install         # Install the pinned suabochica-design-system package
 pnpm sync:ds         # Copy dist/styles tree → static/design-system/ and dist/icons → assets/design-system/icons/
 pnpm check:ds        # Verify static/design-system/ and assets/design-system/icons/ match node_modules
+pnpm check:wompi     # Verify the Wompi env vars for the selected environment (never prints values)
 ```
 
 Hugo uses the Dart Sass transpiler for `main.scss`, which requires the **native** Dart Sass binary (`sass --embedded`). The npm `sass` package is pure-JS and cannot serve Hugo. Locally it lives at `~/.local/dart-sass/sass` (on PATH); Netlify downloads the official `dart-sass-1.107.1-linux-x64` release in its build command (`netlify.toml`).
@@ -69,7 +70,8 @@ src/
     tools/           # 1 org (unpublished)
   security/          # 1 org (unpublished, English)
   storybook/         # 6 org (all published)
-scripts/             # Node helper scripts for syncing the design-system package
+scripts/             # Node helper scripts: design-system sync/check + Wompi config check
+docs/                # Project documentation (Wompi stories and setup guide)
 layouts/             # Project-level Hugo templates (baseof.html override for DS boundary)
 static/              # Project-level static assets
   design-system/     # Copied from suabochica-design-system/dist/styles/ (CSS, fonts, licenses)
@@ -127,6 +129,9 @@ categories = ["optional"]
 - **Shortcodes**: `layouts/shortcodes/table.html` wraps markdown tables in `.sua-article-scroll-region` for horizontal scrolling.
 - **ArticleTemplate**: `layouts/partials/article-template.html` + `article-metadata.html` render single posts with the DS reading surface, hero heading, metadata, article body, and sign-off. The first tag in `article-metadata.html` is rendered as a DS Badge.
 - **Cards**: `layouts/partials/article-summary-card.html` and the project-level `layouts/_default/list.html` render post previews as DS `ArticleSummaryCard`s.
+- **Wompi**: `config.toml` carries a `[params.wompi]` block (`environment`, `publicKey`); the build-time env vars `HUGO_PARAMS_WOMPI_PUBLICKEY` / `HUGO_PARAMS_WOMPI_ENVIRONMENT` override it (Hugo only allows `getenv` on `HUGO_`-prefixed vars, and it lowercases config keys, so the template reads `params.wompi.publickey`). `layouts/partials/wompi-config.html` resolves the config, `layouts/partials/reader-support.html` renders the contribution panel only when a public key is configured, and `article-template.html` places it between the article body and the author block. The backend secrets (private key, integrity secret, events secret) are runtime env vars (`WOMPI_PRV_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET`) read by the Netlify Functions only; they never reach a template.
+- **Wompi check**: `pnpm check:wompi` (`scripts/check-wompi.mjs`) reports which Wompi env vars are present/missing per environment and validates credential prefixes; it never prints a value. It is separate from `pnpm check:ds` on purpose.
+- **Wompi docs**: `docs/wompi-setup.md` documents every variable (credential, consumer, browser exposure, Netlify setup); `docs/wompi-stories.md` holds the feature's story breakdown.
 
 ## Config Summary
 
@@ -139,6 +144,7 @@ paginate = 12
 - Author: Sergio Benítez
 - Social: porfolio (suabochica.com), github, twitter, instagram
 - Netlify: `hugo --gc --minify` with Hugo 0.154.5; deploy previews use `--buildFuture`
+- Wompi: public key and environment live in `[params.wompi]` (overridable at build time by `HUGO_PARAMS_WOMPI_PUBLICKEY` / `HUGO_PARAMS_WOMPI_ENVIRONMENT`); the three secret credentials exist only as runtime environment variables
 
 ## Key Constraints
 

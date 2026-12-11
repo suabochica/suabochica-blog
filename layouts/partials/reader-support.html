@@ -1,0 +1,17 @@
+{{- /*
+  Panel de aportes (ReaderSupport).
+
+  En esta historia solo se decide si el panel se dibuja; la UI completa del
+  panel llega en la story #2. El panel aparece únicamente cuando hay una
+  public key configurada: un build sin credenciales publica un artículo
+  normal, sin panel roto.
+*/ -}}
+{{- $wompi := partial "wompi-config.html" . -}}
+{{- if $wompi.enabled -}}
+<section class="sua-reader-support" data-reader-support data-wompi-environment="{{ $wompi.environment }}" data-wompi-public-key="{{ $wompi.publicKey }}" aria-labelledby="reader-support-title">
+  <div class="sua-reader-support__body">
+    <h2 id="reader-support-title" class="sua-reader-support__legend">Apoya este artículo</h2>
+    <p class="sua-text sua-text--body">El panel de aportes con Wompi estará disponible pronto.</p>
+  </div>
+</section>
+{{- end -}}
