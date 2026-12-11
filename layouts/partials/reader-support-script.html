@@ -1,0 +1,136 @@
+{{- /*
+  Mejora del panel de aportes (ReaderSupport).
+
+  Script autocontenido, sin dependencias, que se engancha a su propia sección
+  por los hooks data-reader-support*. Es el mismo patrón que usa el design
+  system en su versión Hugo: un IIFE que solo se ocupa de su componente.
+
+  Qué hace, y qué NO hace:
+
+    - Marca la sección con sua-reader-support--js, lo que revela la acción
+      de pago (sua-reader-support__js-only). Sin JavaScript la acción queda
+      oculta: no queda ningún control que parezca funcionar y no funcione.
+    - Al activar la acción intenta pedir la firma al backend en
+      /api/wompi/signature (la story #4 lo implementa).
+    - Si el intento falla, escribe el motivo en la región viva
+      (role="status"), sin mover el foco y sin afirmar nunca que el pago
+      quedó confirmado.
+
+  En esta historia todavía no hay backend: la petición falla y el panel lo
+  dice. El widget de Wompi no se carga aquí; llega con la story #4, cuando
+  exista una firma válida que darle.
+*/ -}}
+<script>
+  (function () {
+    'use strict';
+
+    var ENDPOINT = '/api/wompi/signature';
+    var TIMEOUT_MS = 15000;
+
+    var MESSAGES = {
+      pending: 'Preparando el pago…',
+      noAmount: 'No se pudo iniciar el pago: todavía no has elegido un monto. Elige un monto e inténtalo de nuevo.',
+      failed: 'No se pudo iniciar el pago. Inténtalo de nuevo en un momento.'
+    };
+
+    function init(section) {
+      var pay = section.querySelector('[data-reader-support-pay]');
+      var status = section.querySelector('[data-reader-support-status]');
+      if (!pay) return;
+
+      section.classList.add('sua-reader-support--js');
+
+      function selectedAmount() {
+        var checked = section.querySelector('[data-reader-support-amount]:checked');
+        if (!checked) return null;
+        var amount = parseInt(checked.value, 10);
+        return isNaN(amount) ? null : amount;
+      }
+
+      function announce(message) {
+        if (!status) return;
+        status.textContent = message;
+      }
+
+      function requestSignature(amount) {
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = null;
+
+        if (controller) {
+          timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+        }
+
+        var payload = {
+          currency: 'COP',
+          post: section.getAttribute('data-reader-support-post') || '',
+          environment: section.getAttribute('data-wompi-environment') || ''
+        };
+        if (amount !== null) {
+          // El monto viaja en pesos, que es la unidad con la que el panel
+          // razona y con la que esta configurado ([params.wompi].amounts).
+          // La conversion a centavos es de Wompi y la hace el backend al
+          // firmar, que es quien ya maneja ese contrato.
+          payload.amount = amount;
+        }
+
+        var options = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        };
+        if (controller) {
+          options.signal = controller.signal;
+        }
+
+        return fetch(ENDPOINT, options).then(function (response) {
+          if (!response.ok) {
+            throw new Error('respuesta ' + response.status);
+          }
+          return response.json();
+        }).finally(function () {
+          if (timer) clearTimeout(timer);
+        });
+      }
+
+      pay.addEventListener('click', function () {
+        var amount = selectedAmount();
+
+        pay.disabled = true;
+        announce(MESSAGES.pending);
+
+        requestSignature(amount).then(function () {
+          // La story #4 abre aquí el checkout de Wompi. Todavia no hay
+          // backend, así que esta rama no se alcanza; cuando llegue, abrira
+          // el checkout y no anunciará un pago confirmado desde aquí.
+          pay.disabled = false;
+          announce(MESSAGES.failed);
+        }, function () {
+          pay.disabled = false;
+          announce(amount === null ? MESSAGES.noAmount : MESSAGES.failed);
+        });
+      });
+    }
+
+    function initAll() {
+      // Este script vive dentro de su propia sección, así que solo
+      // inicializa ese panel. Si alguien lo mueve fuera, cae al
+      // comportamiento general: inicializar todos los paneles de la pagina.
+      var script = document.currentScript;
+      var own = script && script.closest ? script.closest('[data-reader-support]') : null;
+
+      if (own) {
+        init(own);
+        return;
+      }
+
+      var sections = document.querySelectorAll('[data-reader-support]');
+      Array.prototype.forEach.call(sections, init);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+      initAll();
+    }
+  })();
+</script>

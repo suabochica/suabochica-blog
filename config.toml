@@ -75,3 +75,7 @@ theme = "m10c"
   # Public key del comercio (pub_test_... / pub_prod_...). Vacío = panel de
   # aportes deshabilitado.
   publicKey = ""
+  # Montos sugeridos, en pesos colombianos enteros (sin centavos). Se
+  # formatean como es-CO (\$5.000). El primero es el monto por defecto del
+  # panel, pero ninguno viene preseleccionado: el lector elige.
+  amounts = [5000, 10000, 15000]

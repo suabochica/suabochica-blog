@@ -62,6 +62,47 @@ Y una variable más, que no es una credencial:
   Sirve para que un checkout nuevo compile sin tocar nada, y para que cambiar
   de ambiente sea una variable y un redespliegue.
 
+## Los montos sugeridos
+
+Los tres montos que el panel ofrece salen de `[params.wompi].amounts`:
+
+```toml
+[params.wompi]
+  amounts = [5000, 10000, 15000]
+```
+
+Son **pesos colombianos enteros**, sin centavos, y se formatean como `es-CO`:
+`$5.000`, `$10.000`, `$15.000`. Esa es exactamente la salida que produce
+el componente ReaderSupport del design system en React
+(`Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" })` sin
+decimales y sin espacios), y la plantilla
+`layouts/partials/wompi-amount.html` la reproduce.
+
+No hay que tocar la plantilla para cambiarlos: basta con editar la lista en
+`config.toml`. Si la lista no está, el panel usa `5000 / 10000 / 15000`.
+
+Los montos no son secretos: los ve cada lector, por diseño.
+
+### Pesos en el panel, centavos en Wompi
+
+El panel razona en **pesos** y el backend firma en **centavos**, que es como
+Wompi cuenta. El panel envía el monto en pesos; convertirlo es tarea del
+backend, que es quien ya maneja el contrato de la firma.
+
+El flujo completo, con `$5.000 COP` como ejemplo:
+
+| Dónde | Valor | Unidad |
+|---|---|---|
+| `[params.wompi].amounts` | `5000` | pesos |
+| Radio del panel (`value`) | `5000` | pesos |
+| Petición al backend (`amount`) | `5000` | pesos |
+| Firma de integridad | `500000` | centavos |
+| Widget de Wompi (`amountInCents`) | `500000` | centavos |
+
+La conversión es un factor de 100. Si se hiciera en el cliente, el panel
+dependería de una convención de Wompi que no le corresponde; si se hiciera en
+la plantilla, la firma quedaría un factor lejos de donde se calcula.
+
 ## La regla que no se negocia
 
 La public key es la única credencial que puede llegar al navegador. Si alguna
@@ -158,3 +199,32 @@ Un detalle de Hugo que conviene no olvidar: Hugo normaliza a minúsculas las
 claves de configuración, así que `publicKey` en `config.toml` se lee como
 `publickey` en la plantilla. Y el prefijo `HUGO_` no es decorativo: sin él,
 Hugo rechaza la lectura de la variable del entorno.
+
+## Qué hace el panel hoy, y qué no
+
+El panel ofrece tres montos y una acción de pago. La acción pide una firma al
+backend en `POST /api/wompi/signature`. **Ese endpoint todavía no existe**:
+la historia que lo implementa es la de la firma de integridad. Mientras tanto,
+la petición falla y el panel lo dice con un mensaje claro, en una región viva
+(`role="status"`), sin robar el foco y sin afirmar nunca que el pago quedó
+confirmado.
+
+Por esa misma razón **el widget de Wompi (`checkout.wompi.co/widget.js`) no se
+carga todavía**: necesita una firma válida, que solo el backend puede producir.
+Cargarlo ahora solo sugeriría un pago que no se puede completar. Se
+introduce junto con el endpoint de la firma.
+
+El panel vive en `layouts/partials/article-template.html`, así que se dibuja
+en todos los posts cuando hay una public key configurada. El post piloto
+(`content/post/2026-12-11-prueba-panel-aportes-wompi.md`) es el lugar donde se
+documenta y se prueba ese comportamiento.
+
+### Sin JavaScript
+
+Los montos (radios reales dentro de un `fieldset` con `legend`) están en el
+documento y se pueden elegir sin JavaScript. La acción de pago también está en
+el documento, pero lleva la clase `sua-reader-support__js-only`, que la deja
+oculta hasta que la mejora le pone el modificador `sua-reader-support--js` a
+la sección. Un `<noscript>` explica por qué el pago no se puede iniciar. Así
+no queda ningún control que parezca funcionar y no funcione: es el mismo
+fallback que usa el design system en su propia versión Hugo.

@@ -1,0 +1,31 @@
+{{- /*
+  Formatea un monto de Wompi como pesos colombianos (es-CO).
+
+  Reproduce lo que hace el componente ReaderSupport del design system en
+  React: Intl.NumberFormat("es-CO", { style: "currency", currency: "COP",
+  minimumFractionDigits: 0, maximumFractionDigits: 0 }) y luego quita los
+  espacios. El resultado de 5000 es "$5.000".
+
+  Hugo no puede pedirle a Intl un locale específico (lang.FormatNumber usa
+  el idioma del sitio, "en-us", y separa los miles con coma), así que el
+  agrupado se arma a mano con el separador de es-CO: un punto cada tres
+  dígitos.
+
+  Uso: {{ partial "wompi-amount.html" 5000 }} -> $5.000
+*/ -}}
+{{- $amount := int . -}}
+{{- $negative := lt $amount 0 -}}
+{{- $absolute := cond $negative (mul $amount -1) $amount -}}
+{{- $digits := split (printf "%d" $absolute) "" -}}
+{{- $total := len $digits -}}
+{{- $groups := slice -}}
+{{- range $index, $digit := $digits -}}
+  {{- $groups = $groups | append $digit -}}
+  {{- $remaining := sub $total (add $index 1) -}}
+  {{- if and (gt $remaining 0) (eq (mod $remaining 3) 0) -}}
+    {{- $groups = $groups | append "." -}}
+  {{- end -}}
+{{- end -}}
+{{- $formatted := delimit $groups "" -}}
+{{- if $negative }}-{{ end -}}
+{{- printf "$%s" $formatted -}}

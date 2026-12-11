@@ -1,17 +1,55 @@
 {{- /*
-  Panel de aportes (ReaderSupport).
+  Panel de aportes (ReaderSupport) con Wompi.
 
-  En esta historia solo se decide si el panel se dibuja; la UI completa del
-  panel llega en la story #2. El panel aparece únicamente cuando hay una
-  public key configurada: un build sin credenciales publica un artículo
-  normal, sin panel roto.
+  El panel se dibuja solo cuando hay una public key configurada: un build sin
+  credenciales publica un artículo normal, sin panel roto. Ese es el contrato
+  de la story #1 (wompi-config.html) y se mantiene aquí.
+
+  El markup es el del componente ReaderSupport del design system, tal cual
+  (sua-reader-support*) para heredar sus superficies, tipografía y espaciado
+  sin inventar CSS. Los hooks data-* son los puntos de enganche del script de
+  mejora, siguiendo el patrón del repo (data-toc, data-toc-toggle):
+
+    data-reader-support              la sección
+    data-reader-support-amount       cada radio de monto
+    data-reader-support-pay          la acción de pago
+    data-reader-support-status       la región viva (role="status")
+    data-reader-support-post         el slug del artículo
+
+  Sin JavaScript el panel sigue mostrando los montos y la acción está en el
+  documento, pero la acción se oculta con sua-reader-support__js-only hasta
+  que la mejora le pone el modificador sua-reader-support--js. Así no queda
+  ningún control que parezca funcionar y no funcione. Es el mismo patrón que
+  usa el propio design system en su versión Hugo.
 */ -}}
 {{- $wompi := partial "wompi-config.html" . -}}
 {{- if $wompi.enabled -}}
-<section class="sua-reader-support" data-reader-support data-wompi-environment="{{ $wompi.environment }}" data-wompi-public-key="{{ $wompi.publicKey }}" aria-labelledby="reader-support-title">
+{{- $configured := .Site.Params.wompi | default dict -}}
+{{- $amounts := index $configured "amounts" | default (slice 5000 10000 15000) -}}
+{{- $suffix := anchorize .RelPermalink | default (printf "%d" .File.UniqueID) -}}
+<section class="sua-reader-support sua-not-prose" data-reader-support data-wompi-environment="{{ $wompi.environment }}" data-wompi-public-key="{{ $wompi.publicKey }}" data-reader-support-post="{{ .File.BaseFileName | default .RelPermalink }}" aria-labelledby="reader-support-title">
   <div class="sua-reader-support__body">
-    <h2 id="reader-support-title" class="sua-reader-support__legend">Apoya este artículo</h2>
-    <p class="sua-text sua-text--body">El panel de aportes con Wompi estará disponible pronto.</p>
+    <h2 id="reader-support-title" class="sua-heading sua-heading--md">Apoya este artículo</h2>
+    <p class="sua-text sua-text--body">Si este texto te sirvió, puedes apoyar su mantenimiento con un aporte único. El pago lo procesa Wompi.</p>
+    <fieldset class="sua-reader-support__fieldset">
+      <legend class="sua-reader-support__legend">Elige un monto en pesos colombianos (COP)</legend>
+      <ul class="sua-reader-support__options">
+        {{- range $index, $amount := $amounts }}
+        {{- $value := int $amount }}
+        {{- $id := printf "reader-support-amount-%s-%d" $suffix $index }}
+        <li class="sua-reader-support__option">
+          <input type="radio" id="{{ $id }}" name="reader-support-amount-{{ $suffix }}" value="{{ $value }}" data-reader-support-amount>
+          <label for="{{ $id }}">{{ partial "wompi-amount.html" $value }} COP</label>
+        </li>
+        {{- end }}
+      </ul>
+    </fieldset>
+    <button type="button" class="sua-button sua-button--primary sua-button--medium sua-reader-support__js-only" data-reader-support-pay>Pagar con Wompi</button>
+    <p class="sua-reader-support__status" role="status" data-reader-support-status></p>
+    <noscript>
+      <p class="sua-text sua-text--body">El pago con Wompi necesita JavaScript. Sin JavaScript puedes ver los montos sugeridos, pero no iniciar el pago desde aquí.</p>
+    </noscript>
   </div>
+  {{ partial "reader-support-script.html" . }}
 </section>
 {{- end -}}
