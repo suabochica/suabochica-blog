@@ -79,3 +79,10 @@ theme = "m10c"
   # formatean como es-CO (\$5.000). El primero es el monto por defecto del
   # panel, pero ninguno viene preseleccionado: el lector elige.
   amounts = [5000, 10000, 15000]
+  # Documentos de Wompi a los que apuntan los consentimientos del panel.
+  # Son enlaces públicos (los PDF que Wompi publica en su documentación), no
+  # credenciales: el lector debe poder leer exactamente lo que acepta.
+  # Los permalinks definitivos llegan con la historia #4, cuando el backend
+  # pueda consultar /merchants/info y devolver los documentos vigentes.
+  termsUrl = "https://wompi.co/wp-content/uploads/2019/09/TERMINOS-Y-CONDICIONES-DE-USO-USUARIOS-WOMPI.pdf"
+  personalDataUrl = "https://wompi.com/assets/downloadble/autorizacion-administracion-datos-personales.pdf"

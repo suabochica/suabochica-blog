@@ -10,22 +10,38 @@
   sin inventar CSS. Los hooks data-* son los puntos de enganche del script de
   mejora, siguiendo el patrón del repo (data-toc, data-toc-toggle):
 
-    data-reader-support              la sección
-    data-reader-support-amount       cada radio de monto
-    data-reader-support-pay          la acción de pago
-    data-reader-support-status       la región viva (role="status")
-    data-reader-support-post         el slug del artículo
+    data-reader-support                la sección
+    data-reader-support-amount         cada radio de monto
+    data-reader-support-consent        cada checkbox de consentimiento
+    data-reader-support-consent-status el texto que dice qué falta aceptar
+    data-reader-support-pay            la acción de pago
+    data-reader-support-status         la región viva (role="status")
+    data-reader-support-post           el slug del artículo
 
-  Sin JavaScript el panel sigue mostrando los montos y la acción está en el
-  documento, pero la acción se oculta con sua-reader-support__js-only hasta
-  que la mejora le pone el modificador sua-reader-support--js. Así no queda
-  ningún control que parezca funcionar y no funcione. Es el mismo patrón que
-  usa el propio design system en su versión Hugo.
+  Consentimientos (story #3): son dos casillas, cada una con su etiqueta y
+  con un enlace al documento de Wompi al que corresponde. El enlace vive
+  FUERA del <label> a propósito: un enlace dentro de la etiqueta activaría la
+  casilla, y el lector terminaría aceptando sin querer.
+
+  La acción de pago se dibuja con el atributo `disabled`: no es operable
+  hasta que el lector marca los dos consentimientos. El texto explicativo
+  dice siempre qué falta, para que el estado no dependa solo del atributo.
+  Sin JavaScript el botón además queda oculto (sua-reader-support__js-only)
+  hasta que la mejora le pone el modificador sua-reader-support--js: así no
+  queda ningún control que parezca funcionar y no funcione. Es el mismo
+  patrón que usa el propio design system en su versión Hugo.
+
+  Las URLs de los documentos salen de [params.wompi] (termsUrl y
+  personalDataUrl). Los tokens de aceptación de Wompi no aparecen aquí: los
+  exige la API en POST /transactions, no el widget, y los pide el backend
+  (story #4) porque /merchants/info no se puede llamar desde el navegador.
 */ -}}
 {{- $wompi := partial "wompi-config.html" . -}}
 {{- if $wompi.enabled -}}
 {{- $configured := .Site.Params.wompi | default dict -}}
 {{- $amounts := index $configured "amounts" | default (slice 5000 10000 15000) -}}
+{{- $termsUrl := index $configured "termsurl" | default "https://wompi.co/wp-content/uploads/2019/09/TERMINOS-Y-CONDICIONES-DE-USO-USUARIOS-WOMPI.pdf" -}}
+{{- $personalDataUrl := index $configured "personaldataurl" | default "https://wompi.com/assets/downloadble/autorizacion-administracion-datos-personales.pdf" -}}
 {{- $suffix := anchorize .RelPermalink | default (printf "%d" .File.UniqueID) -}}
 <section class="sua-reader-support sua-not-prose" data-reader-support data-wompi-environment="{{ $wompi.environment }}" data-wompi-public-key="{{ $wompi.publicKey }}" data-reader-support-post="{{ .File.BaseFileName | default .RelPermalink }}" aria-labelledby="reader-support-title">
   <div class="sua-reader-support__body">
@@ -44,10 +60,26 @@
         {{- end }}
       </ul>
     </fieldset>
-    <button type="button" class="sua-button sua-button--primary sua-button--medium sua-reader-support__js-only" data-reader-support-pay>Pagar con Wompi</button>
+    <fieldset class="sua-reader-support__fieldset">
+      <legend class="sua-reader-support__legend">Consentimientos para pagar con Wompi</legend>
+      <ul class="sua-reader-support__options sua-stack--vertical">
+        <li class="sua-reader-support__option">
+          <input type="checkbox" id="reader-support-consent-terms-{{ $suffix }}" data-reader-support-consent="terms" data-reader-support-consent-name="los términos y condiciones de Wompi">
+          <label id="reader-support-consent-terms-label-{{ $suffix }}" for="reader-support-consent-terms-{{ $suffix }}">Acepto los términos y condiciones de Wompi</label>
+          <a class="sua-text-link" href="{{ $termsUrl }}" target="_blank" rel="noopener" aria-describedby="reader-support-consent-terms-label-{{ $suffix }}">Ver documento (PDF)</a>
+        </li>
+        <li class="sua-reader-support__option">
+          <input type="checkbox" id="reader-support-consent-personal-data-{{ $suffix }}" data-reader-support-consent="personal-data" data-reader-support-consent-name="el tratamiento de mis datos personales por Wompi">
+          <label id="reader-support-consent-personal-data-label-{{ $suffix }}" for="reader-support-consent-personal-data-{{ $suffix }}">Autorizo el tratamiento de mis datos personales por Wompi</label>
+          <a class="sua-text-link" href="{{ $personalDataUrl }}" target="_blank" rel="noopener" aria-describedby="reader-support-consent-personal-data-label-{{ $suffix }}">Ver documento (PDF)</a>
+        </li>
+      </ul>
+    </fieldset>
+    <p class="sua-text sua-text--small" role="status" data-reader-support-consent-status>Faltan aceptar dos consentimientos: los términos y condiciones de Wompi y el tratamiento de mis datos personales por Wompi.</p>
+    <button type="button" class="sua-button sua-button--primary sua-button--medium sua-reader-support__js-only" data-reader-support-pay disabled>Pagar con Wompi</button>
     <p class="sua-reader-support__status" role="status" data-reader-support-status></p>
     <noscript>
-      <p class="sua-text sua-text--body">El pago con Wompi necesita JavaScript. Sin JavaScript puedes ver los montos sugeridos, pero no iniciar el pago desde aquí.</p>
+      <p class="sua-text sua-text--body">El pago con Wompi necesita JavaScript. Sin JavaScript puedes leer los montos sugeridos y abrir los documentos de Wompi, pero no iniciar el pago desde aquí.</p>
     </noscript>
   </div>
   {{ partial "reader-support-script.html" . }}

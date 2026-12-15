@@ -103,6 +103,54 @@ La conversión es un factor de 100. Si se hiciera en el cliente, el panel
 dependería de una convención de Wompi que no le corresponde; si se hiciera en
 la plantilla, la firma quedaría un factor lejos de donde se calcula.
 
+## Los consentimientos y los documentos de Wompi
+
+El panel pide dos consentimientos antes de habilitar el pago:
+
+- **Términos y condiciones de Wompi**: "Acepto los términos y condiciones de Wompi".
+- **Autorización de datos personales**: "Autorizo el tratamiento de mis datos personales por Wompi".
+
+Cada casilla lleva su propio enlace al documento que Wompi publica, y ese
+enlace abre en una pestaña nueva (`target="_blank" rel="noopener"`): el lector
+está a mitad del pago y perder la página significaría perder el monto que
+eligió y el consentimiento que acaba de dar.
+
+Los enlaces salen de dos valores de configuración:
+
+```toml
+[params.wompi]
+  termsUrl = "https://wompi.co/wp-content/uploads/2019/09/TERMINOS-Y-CONDICIONES-DE-USO-USUARIOS-WOMPI.pdf"
+  personalDataUrl = "https://wompi.com/assets/downloadble/autorizacion-administracion-datos-personales.pdf"
+```
+
+Son enlaces públicos a los PDF que Wompi publica en su documentación: no son
+credenciales y no hay nada que proteger en ellos. Se pueden cambiar sin tocar
+una sola plantilla.
+
+### Por qué el texto está en el idioma del lector
+
+Las etiquetas usan el lenguaje del lector ("Acepto los términos y condiciones
+de Wompi"), no los identificadores internos de Wompi (`END_USER_POLICY`,
+`PERSONAL_DATA_AUTH`). Los identificadores son de la API, no del contrato que
+el lector está aceptando; mostrarlos convierte una casilla en un tecnicismo.
+
+### La regla de operabilidad del botón de pago
+
+La acción de pago está en el documento con el atributo `disabled` y solo se
+habilita cuando los dos consentimientos están marcados. El texto del panel
+dice siempre qué falta, para que el estado no dependa solo del atributo
+`disabled`. Desmarcar una casilla vuelve a deshabilitar la acción: el estado
+se deriva de las casillas, no se memoriza.
+
+### Qué se guarda: nada
+
+El blog no recoge datos personales, así que no tiene una autorización que
+conservar. Los tokens de aceptación (`acceptance_token` y
+`accept_personal_auth`) los exige Wompi en `POST /transactions`, no el widget,
+y el backend los pide frescos en cada transacción porque rotan. El blog no
+los guarda ni los registra: la prueba del consentimiento la conserva Wompi,
+que es quien recibe los datos.
+
 ## La regla que no se negocia
 
 La public key es la única credencial que puede llegar al navegador. Si alguna
@@ -202,12 +250,12 @@ Hugo rechaza la lectura de la variable del entorno.
 
 ## Qué hace el panel hoy, y qué no
 
-El panel ofrece tres montos y una acción de pago. La acción pide una firma al
-backend en `POST /api/wompi/signature`. **Ese endpoint todavía no existe**:
-la historia que lo implementa es la de la firma de integridad. Mientras tanto,
-la petición falla y el panel lo dice con un mensaje claro, en una región viva
-(`role="status"`), sin robar el foco y sin afirmar nunca que el pago quedó
-confirmado.
+El panel ofrece tres montos, dos consentimientos y una acción de pago. La
+acción pide una firma al backend en `POST /api/wompi/signature`. **Ese
+endpoint todavía no existe**: la historia que lo implementa es la de la firma
+de integridad. Mientras tanto, la petición falla y el panel lo dice con un
+mensaje claro, en una región viva (`role="status"`), sin robar el foco y sin
+afirmar nunca que el pago quedó confirmado.
 
 Por esa misma razón **el widget de Wompi (`checkout.wompi.co/widget.js`) no se
 carga todavía**: necesita una firma válida, que solo el backend puede producir.
@@ -221,10 +269,44 @@ documenta y se prueba ese comportamiento.
 
 ### Sin JavaScript
 
-Los montos (radios reales dentro de un `fieldset` con `legend`) están en el
-documento y se pueden elegir sin JavaScript. La acción de pago también está en
-el documento, pero lleva la clase `sua-reader-support__js-only`, que la deja
-oculta hasta que la mejora le pone el modificador `sua-reader-support--js` a
-la sección. Un `<noscript>` explica por qué el pago no se puede iniciar. Así
+Los montos (radios reales dentro de un `fieldset` con `legend`) y los dos
+consentimientos (casillas con su etiqueta y su enlace al documento) están en
+el documento y se pueden usar sin JavaScript. La acción de pago también está
+en el documento, pero lleva la clase `sua-reader-support__js-only`, que la
+deja oculta hasta que la mejora le pone el modificador
+`sua-reader-support--js` a la sección, y además lleva el atributo
+`disabled`. Un `<noscript>` explica por qué el pago no se puede iniciar. Así
 no queda ningún control que parezca funcionar y no funcione: es el mismo
 fallback que usa el design system en su propia versión Hugo.
+
+## Si se añade una CSP, el widget de Wompi necesita permiso
+
+El blog hoy **no configura ninguna cabecera de respuesta**: no hay archivo
+`_headers` de Netlify, ni bloque de headers en `netlify.toml`, ni
+`Content-Security-Policy`. Lo que sirve en producción son los valores por
+defecto de Netlify (HSTS, `X-Frame-Options`, `X-Content-Type-Options`,
+`Referrer-Policy`), que se configuran en el panel y no en el repo.
+
+Eso no es un problema mientras no haya CSP. El día que se añada una, el
+widget de Wompi deja de funcionar si no se le da permiso, porque:
+
+- se carga como script desde `https://checkout.wompi.co`, y
+- abre su checkout en un iframe del mismo origen, que además se comunica con
+  la página por `postMessage`.
+
+Los permisos que hacen falta:
+
+| Directiva | Valor | Por qué |
+|---|---|---|
+| `script-src` | `https://checkout.wompi.co` | el script del widget |
+| `frame-src` | `https://checkout.wompi.co` | el checkout vive en un iframe |
+| `connect-src` | `'self'` | el panel habla con `/api/wompi/signature`, mismo origen |
+
+Si se omite `frame-src` el checkout no se ve; si se omite `script-src` el
+widget ni se carga. El síntoma es que **todo funciona en local y falla solo en
+producción**, porque la CSP se aplica en el CDN y no en el servidor de
+desarrollo.
+
+Conviene revisar esto en la historia que introduce el widget, y volver a
+mirarlo si algún día se endurece la política del sitio.
+

@@ -10,15 +10,33 @@
     - Marca la sección con sua-reader-support--js, lo que revela la acción
       de pago (sua-reader-support__js-only). Sin JavaScript la acción queda
       oculta: no queda ningún control que parezca funcionar y no funcione.
+    - Deriva del estado de los dos consentimientos si la acción de pago
+      puede operarse: operativa solo cuando los dos están marcados, y
+      deshabilitada en cuanto el lector desmarca uno. El estado no se
+      memoriza: se recalcula desde las casillas en cada cambio y en cada
+      intento.
+    - Mantiene al día el texto que dice qué consentimiento falta, para que el
+      estado no dependa solo del atributo `disabled`.
     - Al activar la acción intenta pedir la firma al backend en
       /api/wompi/signature (la story #4 lo implementa).
     - Si el intento falla, escribe el motivo en la región viva
       (role="status"), sin mover el foco y sin afirmar nunca que el pago
       quedó confirmado.
 
-  En esta historia todavía no hay backend: la petición falla y el panel lo
-  dice. El widget de Wompi no se carga aquí; llega con la story #4, cuando
-  exista una firma válida que darle.
+  Regla única de operabilidad:
+
+    visible    ⇔ hay JavaScript (la sección lleva sua-reader-support--js)
+    operable   ⇔ los dos consentimientos están marcados
+
+  El atributo `disabled` del HTML es el estado inicial de "no operable"; el
+  script lo quita solo cuando los dos consentimientos están marcados. Sin
+  JavaScript el botón ni aparece, así que el atributo y la visibilidad no
+  compiten: uno gobierna la operabilidad y el otro la visibilidad.
+
+  Sobre los tokens de aceptación de Wompi: el widget no los acepta, y la API
+  los exige en POST /transactions. Los pide el backend (story #4) en cada
+  intento, porque rotan. Este script no los conoce ni los guarda: aquí solo
+  vive la aceptación del lector, que tampoco se guarda en ningún lado.
 */ -}}
 <script>
   (function () {
@@ -30,15 +48,21 @@
     var MESSAGES = {
       pending: 'Preparando el pago…',
       noAmount: 'No se pudo iniciar el pago: todavía no has elegido un monto. Elige un monto e inténtalo de nuevo.',
+      noConsent: 'No se pudo iniciar el pago: falta aceptar {consent}.',
       failed: 'No se pudo iniciar el pago. Inténtalo de nuevo en un momento.'
     };
 
     function init(section) {
       var pay = section.querySelector('[data-reader-support-pay]');
       var status = section.querySelector('[data-reader-support-status]');
+      var hint = section.querySelector('[data-reader-support-consent-status]');
+      var consents = Array.prototype.slice.call(section.querySelectorAll('[data-reader-support-consent]'));
       if (!pay) return;
 
       section.classList.add('sua-reader-support--js');
+
+      var inFlight = false;
+      var consentErrorShown = false;
 
       function selectedAmount() {
         var checked = section.querySelector('[data-reader-support-amount]:checked');
@@ -47,9 +71,47 @@
         return isNaN(amount) ? null : amount;
       }
 
+      function consentName(consent) {
+        return consent.getAttribute('data-reader-support-consent-name') || '';
+      }
+
+      // Estado derivado, nunca memorizado: si el lector desmarca una casilla,
+      // la acción vuelve a quedar deshabilitada.
+      function missingConsents() {
+        return consents.filter(function (consent) { return !consent.checked; });
+      }
+
+      function describeMissing(missing) {
+        return missing
+          .map(consentName)
+          .filter(function (name) { return name !== ''; })
+          .join(' y ');
+      }
+
+      function consentHint(missing) {
+        if (missing.length === 0) {
+          return 'Aceptaste los dos consentimientos de Wompi. Ya puedes iniciar el pago.';
+        }
+        if (missing.length === 1) {
+          return 'Falta aceptar un consentimiento: ' + describeMissing(missing) + '.';
+        }
+        return 'Faltan aceptar dos consentimientos: ' + describeMissing(missing) + '.';
+      }
+
+      function setHint(text) {
+        if (hint && hint.textContent !== text) hint.textContent = text;
+      }
+
       function announce(message) {
         if (!status) return;
         status.textContent = message;
+      }
+
+      function syncConsentState() {
+        var missing = missingConsents();
+        pay.disabled = inFlight || missing.length > 0;
+        setHint(consentHint(missing));
+        return missing;
       }
 
       function requestSignature(amount) {
@@ -92,23 +154,44 @@
         });
       }
 
-      pay.addEventListener('click', function () {
-        var amount = selectedAmount();
+      consents.forEach(function (consent) {
+        consent.addEventListener('change', function () {
+          syncConsentState();
+          if (consentErrorShown) {
+            consentErrorShown = false;
+            announce('');
+          }
+        });
+      });
 
+      pay.addEventListener('click', function () {
+        var missing = syncConsentState();
+        if (missing.length > 0) {
+          consentErrorShown = true;
+          announce(MESSAGES.noConsent.replace('{consent}', describeMissing(missing)));
+          return;
+        }
+
+        var amount = selectedAmount();
+        inFlight = true;
         pay.disabled = true;
         announce(MESSAGES.pending);
 
         requestSignature(amount).then(function () {
+          inFlight = false;
           // La story #4 abre aquí el checkout de Wompi. Todavia no hay
           // backend, así que esta rama no se alcanza; cuando llegue, abrira
           // el checkout y no anunciará un pago confirmado desde aquí.
-          pay.disabled = false;
+          syncConsentState();
           announce(MESSAGES.failed);
         }, function () {
-          pay.disabled = false;
+          inFlight = false;
+          syncConsentState();
           announce(amount === null ? MESSAGES.noAmount : MESSAGES.failed);
         });
       });
+
+      syncConsentState();
     }
 
     function initAll() {

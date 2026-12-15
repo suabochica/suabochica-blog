@@ -28,6 +28,11 @@ el pago quedó confirmado.
 - Que la página no expone ninguna credencial de Wompi salvo la public key.
 - Que sin JavaScript el panel sigue mostrando los montos y no deja controles
   muertos.
+- Que los dos consentimientos aparecen con su etiqueta y su enlace al
+  documento de Wompi, y que el enlace abre en una pestaña nueva.
+- Que la acción de pago está deshabilitada hasta marcar los dos
+  consentimientos, y que el texto del panel dice cuál falta.
+- Que desmarcar uno de los consentimientos vuelve a deshabilitar la acción.
 
 ## Qué no se puede probar todavía
 
@@ -35,8 +40,8 @@ el pago quedó confirmado.
   adelante).
 - El checkout de Wompi: el widget no se carga hasta que exista una firma
   válida que darle.
-- Los consentimientos de términos y datos personales: son parte del trabajo
-  siguiente.
+- La prueba real del consentimiento ante Wompi: los tokens de aceptación los
+  pide el backend en cada transacción, y ese backend todavía no existe.
 
 ## Cómo habilitarlo en local
 
