@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (OpenCode, Claude Code) when wor
 
 ## Project Overview
 
-Personal blog by Sergio Benítez (suabochica). Built with **Hugo 0.154.5** using the **m10c** minimal theme (MIT, by Fabien Casters "vaga"). Content is authored in Org mode (Doom Emacs) and exported to Markdown for Hugo. Hosted on Netlify at `https://blog.suabochica.com`.
+Personal blog by Sergio Benítez (suabochica). Built with **Hugo 0.159.2** using the **m10c** minimal theme (MIT, by Fabien Casters "vaga"). Content is authored in Org mode (Doom Emacs) and exported to Markdown for Hugo. Hosted on Netlify at `https://blog.suabochica.com`.
 
 ## Commands
 
@@ -125,7 +125,7 @@ categories = ["optional"]
 - **Render hooks**: `layouts/_markup/render-codeblock.html` wraps fenced code blocks in the DS `CodeBlock` component markup (language label + scrollable region); `layouts/_markup/render-heading.html` adds stable IDs and anchor links to headings.
 - **SiteHeader**: `layouts/partials/site-header.html` replaces the theme's sidebar identity block with the DS top navigation bar and includes an icon-driven theme picker (light/dark/system) using `layouts/partials/theme-selector.html`; the selected value persists to `localStorage` and updates `<html data-theme>`.
 - **Icons**: `layouts/partials/ds-icon.html` inlines approved SVGs from `assets/design-system/icons/` with `sua-icon` sizing classes; `layouts/partials/site-footer.html` exposes social links as icon-only anchors.
-- **Vendored theme fixes**: `themes/m10c/layouts/partials/icon.html` was updated to use `hugo.Data` instead of the deprecated `.Site.Data`.
+- **Vendored theme fixes**: `themes/m10c/layouts/partials/icon.html` was updated to use `hugo.Data` instead of the deprecated `.Site.Data`. This requires Hugo 0.156.0 or newer (that is when the `hugo.Data` namespace was introduced), which is why `netlify.toml` pins 0.159.2: on the previous 0.154.5 pin neither spelling worked, since `.Site.Data` was still valid but `hugo.Data` did not exist yet.
 - **Shortcodes**: `layouts/shortcodes/table.html` wraps markdown tables in `.sua-article-scroll-region` for horizontal scrolling.
 - **ArticleTemplate**: `layouts/partials/article-template.html` + `article-metadata.html` render single posts with the DS reading surface, hero heading, metadata, article body, and sign-off. The first tag in `article-metadata.html` is rendered as a DS Badge.
 - **Cards**: `layouts/partials/article-summary-card.html` and the project-level `layouts/_default/list.html` render post previews as DS `ArticleSummaryCard`s.
@@ -152,7 +152,7 @@ paginate = 12
 ```
 - Author: Sergio Benítez
 - Social: porfolio (suabochica.com), github, twitter, instagram
-- Netlify: `hugo --gc --minify` with Hugo 0.154.5; deploy previews use `--buildFuture`
+- Netlify: `hugo --gc --minify` with Hugo 0.159.2; deploy previews use `--buildFuture`
 - Wompi: public key and environment live in `[params.wompi]` (overridable at build time by `HUGO_PARAMS_WOMPI_PUBLICKEY` / `HUGO_PARAMS_WOMPI_ENVIRONMENT`); `termsUrl` and `personalDataUrl` are public links to Wompi's terms and personal-data documents; the three secret credentials exist only as runtime environment variables
 
 ## Key Constraints

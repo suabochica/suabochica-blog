@@ -140,9 +140,15 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Notas de entorno
 
-- El Hugo local es **v0.171.0** (Homebrew), no el 0.154.5 que fijan
-  `AGENTS.md` y `netlify.toml`. Todos los builds pasaron con 0.171.0, pero
-  conviene correr el build en la versión fijada en CI.
+- **Hugo quedó fijado en 0.159.2** (antes 0.154.5). Motivo: el namespace
+  `hugo.Data` se introdujo en Hugo **v0.156.0** (2026-02-18), y
+  `.Site.Data` —la forma anterior— se deprecó a partir de esa misma versión.
+  Con el pin viejo (0.154.5) **ninguna de las dos formas servía**: `.Site.Data`
+  era lo único válido y `hugo.Data` todavía no existía. Por eso el deploy de
+  la story #3 falló en Netlify mientras en local todo pasaba: el Hugo local es
+  0.171.0 y el de Netlify 0.154.5.
+  Con 0.159.2 el build pasa limpio en ambos, y los iconos del tema siguen
+  viniendo de los datos reales (25 `icon-tag`, 0 fallbacks a `icon-link`).
 - El repositorio del design system es **privado**. La implementación del
   panel se hizo contra el markup y el CSS vendorizados, no contra el código
   fuente del DS. El DS tiene un shortcode Hugo de referencia
