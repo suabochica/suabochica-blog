@@ -10,8 +10,8 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 |---|---|---|
 | #1 Contrato de configuración | ✅ Completa y verificada | `b9c4d15` |
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
-| #3 Consentimiento de Wompi | 🟡 Implementada, verificación incompleta | *sin commitear* |
-| #4 Firma y envío al checkout | ⬜ Pendiente | — |
+| #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
+| #4 Firma y envío al checkout | 🟡 Implementada, falta verificar en sandbox | *sin commitear* |
 | #5 Webhook: verificación de autenticidad | ⬜ Pendiente | — |
 | #6 Página de resultado | ⬜ Pendiente | — |
 | #7 Pruebas en sandbox | ⬜ Pendiente | — |
@@ -22,10 +22,11 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 Commit adicional, fuera del alcance de las historias pero necesario para que
 el build pase: `173e498 fix: Use hugo.Data instead of deprecated .Site.Data`.
 
-## Story #3 — lo que falta
+## Story #3 — verificación completada
 
-La implementación está completa y compila. Falta **la verificación en
-navegador** de los criterios que dependen del comportamiento con JavaScript.
+La implementación está completa y verificada en Chrome for Testing contra el
+post piloto servido por Hugo con una public key sandbox ficticia. No se usaron
+credenciales de Wompi ni se inició un checkout real.
 
 ### Verificado (por inspección del HTML y del código)
 
@@ -43,23 +44,23 @@ navegador** de los criterios que dependen del comportamiento con JavaScript.
 - ✅ Ningún secreto en `public/`. Solo la public key.
 - ✅ `pnpm check:ds` en 0.
 
-### Pendiente de verificar en navegador
-
-El servidor MCP de Playwright estuvo sin responder (tres timeouts seguidos,
-incluido `browser_evaluate`, que no navega). Cuando responda:
-
-- [ ] Sin consentimientos marcados → la acción está deshabilitada.
-- [ ] Marcar los dos → la acción se vuelve operable.
-- [ ] Desmarcar uno → la acción se vuelve a deshabilitar (el estado se deriva
+- ✅ Sin consentimientos marcados → la acción está deshabilitada.
+- ✅ Marcar los dos → la acción se vuelve operable.
+- ✅ Desmarcar uno → la acción se vuelve a deshabilitar (el estado se deriva
       de las casillas, nunca queda memorizado).
-- [ ] El orden de tabulación alcanza las dos casillas y sus enlaces.
-- [ ] El foco visible se ve en cada casilla y en cada enlace.
-- [ ] El texto que falta se actualiza al cambiar las casillas.
-- [ ] El foco nunca se roba: sigue en el control que el reader activó.
-- [ ] El mensaje "falta aceptar X" es distinto del fallo genérico.
-- [ ] Sin JavaScript: las casillas y el botón están en el documento; el botón
+- ✅ El orden de tabulación alcanza las dos casillas y sus enlaces.
+- ✅ El foco visible aparece en cada casilla y en cada enlace.
+- ✅ El texto que falta se actualiza al cambiar las casillas.
+- ✅ El foco se queda en la casilla que el lector activa con el teclado.
+- ✅ El mensaje "falta aceptar X" es distinto del fallo genérico.
+- ✅ Sin JavaScript: las casillas y el botón están en el documento; el botón
       queda oculto (`sua-reader-support__js-only` + `disabled`) y el
       `<noscript>` explica por qué.
+
+La prueba encontró y corrigió un robo de foco en el cierre del selector de
+tema: su listener global devolvía el foco al botón del tema tras cualquier
+clic en la página. Ahora los clics fuera del selector y Tab lo cierran sin
+mover el foco; Escape y seleccionar un tema sí lo restauran.
 
 Comando para levantarlo:
 

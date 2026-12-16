@@ -60,10 +60,10 @@
           });
         }
 
-        function closeListbox(trigger, listbox) {
+        function closeListbox(trigger, listbox, restoreFocus) {
           listbox.setAttribute('hidden', '');
           trigger.setAttribute('aria-expanded', 'false');
-          trigger.focus();
+          if (restoreFocus !== false) trigger.focus();
         }
 
         function openListbox(trigger, listbox) {
@@ -151,7 +151,7 @@
               return;
             }
             if (e.key === 'Tab') {
-              closeListbox(trigger, listbox);
+              closeListbox(trigger, listbox, false);
               return;
             }
             if (e.key === 'Enter' || e.key === ' ') {
@@ -187,8 +187,8 @@
           });
 
           document.addEventListener('click', function (e) {
-            if (!dropdown.contains(e.target)) {
-              closeListbox(trigger, listbox);
+            if (trigger.getAttribute('aria-expanded') === 'true' && !dropdown.contains(e.target)) {
+              closeListbox(trigger, listbox, false);
             }
           });
 
