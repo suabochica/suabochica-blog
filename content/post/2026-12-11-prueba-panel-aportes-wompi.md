@@ -15,15 +15,15 @@ publicaciones.
 
 El panel es el mismo que aparecerá en el resto de los posts: los montos
 sugeridos salen de la configuración del sitio, y la acción de pago pide una
-firma al backend. En esta etapa todavía no existe el backend, así que el
-intento de pago falla y el panel lo dice con un mensaje claro, sin afirmar que
-el pago quedó confirmado.
+firma al backend. El checkout se abre con una referencia única que conserva
+el slug del post para atribuir el aporte. La página de resultado y la
+confirmación del pago todavía se implementan en historias posteriores.
 
 ## Qué se puede probar aquí
 
 - Que los tres montos sugeridos aparecen y que se pueden elegir con el
   teclado.
-- Que la acción de pago falla de forma limpia cuando no hay monto elegido.
+- Que sin elegir un monto, el flujo no puede iniciar.
 - Que el mensaje de error se anuncia sin robar el foco.
 - Que la página no expone ninguna credencial de Wompi salvo la public key.
 - Que sin JavaScript el panel sigue mostrando los montos y no deja controles
@@ -36,12 +36,12 @@ el pago quedó confirmado.
 
 ## Qué no se puede probar todavía
 
-- El pago real: no hay backend que firme la transacción (eso llega más
-  adelante).
-- El checkout de Wompi: el widget no se carga hasta que exista una firma
-  válida que darle.
-- La prueba real del consentimiento ante Wompi: los tokens de aceptación los
-  pide el backend en cada transacción, y ese backend todavía no existe.
+- La confirmación del resultado de un pago; la página de resultado llega en la
+  historia #6 y la verificación de notificaciones en la #5.
+- La prueba de extremo a extremo con credenciales de sandbox, pendiente de la
+  historia #7.
+- La validez jurídica del consentimiento, que se revisará con la política de
+  privacidad de la historia #10.
 
 ## Cómo habilitarlo en local
 

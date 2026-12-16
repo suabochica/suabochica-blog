@@ -166,11 +166,11 @@ As a reader, I want the payment action to take me to Wompi's checkout with my ch
 
 ### Acceptance criteria
 
-- [ ] Given a reader who has chosen an amount and ticked both consents, when they activate the payment action, then Wompi's checkout opens showing that exact amount in Colombian pesos.
-- [ ] Given the payment action, when the checkout opens, then the transaction carries a reference that identifies the post the reader came from, so the contribution can be attributed to it later.
-- [ ] Given the payment action, when it is used twice in the same session, then each attempt carries a different reference, so the second attempt is not rejected as a duplicate.
-- [ ] Given a reader whose payment attempt cannot be started, when they look at the panel, then they see a message saying the payment could not be started and that they can try again, and no payment is created.
-- [ ] Given the page source of the pilot post, when a reader inspects it, then neither the integrity secret nor the private key appears anywhere in the page or in any request the page makes.
+- [x] Given a reader who has chosen an amount and ticked both consents, when they activate the payment action, then Wompi's checkout opens showing that exact amount in Colombian pesos.
+- [x] Given the payment action, when the checkout opens, then the transaction carries a reference that identifies the post the reader came from, so the contribution can be attributed to it later.
+- [x] Given the payment action, when it is used twice in the same session, then each attempt carries a different reference, so the second attempt is not rejected as a duplicate.
+- [x] Given a reader whose payment attempt cannot be started, when they look at the panel, then they see a message saying the payment could not be started and that they can try again, and no payment is created.
+- [x] Given the page source of the pilot post, when a reader inspects it, then neither the integrity secret nor the private key appears anywhere in the page or in any request the page makes.
 
 ### Plan
 

@@ -11,7 +11,7 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 | #1 Contrato de configuración | ✅ Completa y verificada | `b9c4d15` |
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
 | #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
-| #4 Firma y envío al checkout | 🟡 Implementada, falta verificar en sandbox | *sin commitear* |
+| #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | *sin commitear* |
 | #5 Webhook: verificación de autenticidad | ⬜ Pendiente | — |
 | #6 Página de resultado | ⬜ Pendiente | — |
 | #7 Pruebas en sandbox | ⬜ Pendiente | — |
@@ -127,10 +127,8 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Decisiones pendientes de tomar
 
-- [ ] **Historia #4: qué carga el script del widget.** Hoy el widget no se
-      carga (no hay firma válida). Hay que decidir si se carga siempre en las
-      páginas con panel o de forma diferida, cuando el reader interactúa con
-      el panel.
+- ✅ **Historia #4: carga del script del widget.** Se carga de forma diferida
+  cuando el lector inicia el pago, no al abrir el artículo.
 - [ ] **Historia #5: el log del webhook debe registrar el ambiente**
       (`environment`), para distinguir una prueba de un pago real.
 - [ ] **Historia #9: la URL de eventos de producción** se configura en el
@@ -161,14 +159,54 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Orden de trabajo restante
 
-1. Terminar la verificación de navegador de la #3 y commitearla.
-2. #4 — la firma. Es la que desbloquea el resto: sin backend no hay ni
-   widget ni webhook ni página de resultado.
-3. #5 — el webhook, con el checksum verificado contra los ejemplos de la
+1. #5 — el webhook, con el checksum verificado contra los ejemplos de la
    documentación de Wompi.
-4. #6 — la página de resultado. Requiere la private key, que hasta ahora no
+2. #6 — la página de resultado. Requiere la private key, que hasta ahora no
    se usa en ninguna parte.
-5. #7 — las pruebas en sandbox, que dependen de #4 y #5.
-6. #8 — promover el panel y borrar el post piloto.
-7. #9 — el corte a producción.
-8. #10 — la política de privacidad.
+3. #7 — las pruebas en sandbox, que dependen de #4 y #5.
+4. #8 — promover el panel y borrar el post piloto.
+5. #9 — el corte a producción.
+6. #10 — la política de privacidad.
+
+## Story #4 — lo implementado
+
+- ✅ Netlify Function `POST /api/wompi/signature`, con secretos solo en runtime.
+- ✅ Valida método, tamaño y forma de la petición, ambiente seleccionado,
+  consentimientos, monto permitido y moneda; convierte pesos a centavos.
+- ✅ Genera una referencia nueva por intento a partir del slug del post y un
+  nonce aleatorio; firma `reference + amountInCents + COP + integritySecret`.
+- ✅ Consulta `/merchants/info` desde el backend y refresca los enlaces a los
+  documentos de Wompi. La función no devuelve ni registra los tokens.
+- ✅ El navegador carga `checkout.wompi.co/widget.js` solo al iniciar un pago
+  y entrega al widget la firma, el monto, la referencia y la public key.
+- ✅ La respuesta de `finishpayment` no anuncia que hubo un pago aprobado;
+  mientras falta la story #6, avisa que esta página no muestra el estado final.
+- ✅ Errores de configuración, red, API o widget dejan el botón disponible
+  para reintentar y se anuncian en la región de estado.
+- ✅ Prueba aislada de la function: validación de requests, monto en centavos,
+  merchant-info simulado, referencia única, destinos de retorno y firma contra
+  el vector publicado por Wompi.
+- ✅ Prueba de navegador con el endpoint y el widget simulados: monto exacto,
+  slug y referencias diferentes en intentos sucesivos; widget bajo demanda;
+  sin crear checkout si falla la firma o falta monto.
+- ✅ Consulta real de solo lectura a `/merchants/info` en Sandbox con la llave
+  pública compartida: la function recibió los documentos vigentes y devolvió
+  una respuesta válida. Se usó un integrity secret ficticio; no se creó ningún
+  pago.
+- ✅ Con la configuración temporal de sandbox, Wompi abrió el checkout real y
+  mostró `$5.000 COP` para el monto elegido. No se eligió un medio de pago ni
+  se envió una transacción.
+- ⬜ Al implementar la story #6, navegar desde el callback del widget a la
+  página de resultado con el ID de transacción y el ambiente. El widget llama
+  al callback en vez de hacer su redirección automática cuando se proporciona.
+
+### Consentimientos y acceptance tokens
+
+El widget seleccionado no acepta `acceptance_token` ni
+`accept_personal_auth`; esos campos se requieren en `POST /transactions`, que
+no forma parte del flujo del widget. La función consulta la información del
+comercio para mantener frescos los enlaces de los documentos, pero descarta
+los tokens. Los checkboxes requieren la acción afirmativa del lector antes de
+pedir la firma; el backend valida que ambos flags vengan marcados, sin guardar
+esa información. La verificación jurídica de que este flujo satisface el
+consentimiento requerido queda pendiente junto con la story #10.

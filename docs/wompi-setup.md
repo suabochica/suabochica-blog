@@ -235,6 +235,13 @@ publica sin panel de aportes: es el comportamiento esperado en un checkout
 recién clonado, y lo que permite que `hugo` compile sin credenciales en
 ningún lado.
 
+Para probar también la Netlify Function, usa `netlify dev` en vez de `hugo
+server`, porque el servidor de Hugo no ejecuta funciones. Define localmente
+`WOMPI_ENV=sandbox`, `WOMPI_PUB_KEY`, `WOMPI_INTEGRITY_SECRET` y las dos
+variables `HUGO_PARAMS_WOMPI_*` anteriores; no pongas estos valores en el
+repositorio ni los compartas por chat. La llave pública y el integrity secret
+deben pertenecer al sandbox.
+
 ## Cómo se decide si el panel se dibuja
 
 El partial `layouts/partials/wompi-config.html` resuelve la configuración y
@@ -251,16 +258,30 @@ Hugo rechaza la lectura de la variable del entorno.
 ## Qué hace el panel hoy, y qué no
 
 El panel ofrece tres montos, dos consentimientos y una acción de pago. La
-acción pide una firma al backend en `POST /api/wompi/signature`. **Ese
-endpoint todavía no existe**: la historia que lo implementa es la de la firma
-de integridad. Mientras tanto, la petición falla y el panel lo dice con un
-mensaje claro, en una región viva (`role="status"`), sin robar el foco y sin
-afirmar nunca que el pago quedó confirmado.
+acción pide una firma al backend en `POST /api/wompi/signature`, implementado
+como Netlify Function. El endpoint valida monto, moneda, ambiente y ambos
+consentimientos, convierte pesos a centavos, genera una referencia única por
+intento y firma los valores con `WOMPI_INTEGRITY_SECRET`. Cuando el intento
+falla, el panel muestra un mensaje claro en una región viva (`role="status"`),
+sin robar el foco y sin afirmar que el pago quedó confirmado.
 
-Por esa misma razón **el widget de Wompi (`checkout.wompi.co/widget.js`) no se
-carga todavía**: necesita una firma válida, que solo el backend puede producir.
-Cargarlo ahora solo sugeriría un pago que no se puede completar. Se
-introduce junto con el endpoint de la firma.
+La function toma su URL de retorno de `DEPLOY_PRIME_URL` en previews y
+deploys de rama, o de `URL` en el deploy del sitio. En desarrollo local,
+`netlify dev` puede usar `http://localhost`; fuera de localhost la URL debe
+ser HTTPS.
+
+El widget de Wompi (`checkout.wompi.co/widget.js`) se carga de forma diferida,
+solo después de que el lector inicia el pago y recibe una firma válida. El
+backend también consulta `/merchants/info` en el ambiente activo para
+actualizar los enlaces a los documentos de Wompi. No devuelve acceptance
+tokens: el widget no admite esos campos; se requieren en el flujo de API
+directa `POST /transactions`, que esta integración no usa. La función no
+guarda los tokens ni las respuestas de pago.
+
+La validación de los flags de consentimiento evita iniciar el flujo si no
+llegan ambos marcados, pero no constituye almacenamiento de una prueba del
+consentimiento. La suficiencia de este flujo frente a los requisitos legales
+se revisará con la política de privacidad (story #10).
 
 El panel vive en `layouts/partials/article-template.html`, así que se dibuja
 en todos los posts cuando hay una public key configurada. El post piloto

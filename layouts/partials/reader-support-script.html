@@ -17,8 +17,8 @@
       intento.
     - Mantiene al día el texto que dice qué consentimiento falta, para que el
       estado no dependa solo del atributo `disabled`.
-    - Al activar la acción intenta pedir la firma al backend en
-      /api/wompi/signature (la story #4 lo implementa).
+    - Al activar la acción pide la firma al backend en
+      /api/wompi/signature y carga el widget solo después de recibirla.
     - Si el intento falla, escribe el motivo en la región viva
       (role="status"), sin mover el foco y sin afirmar nunca que el pago
       quedó confirmado.
@@ -34,15 +34,17 @@
   compiten: uno gobierna la operabilidad y el otro la visibilidad.
 
   Sobre los tokens de aceptación de Wompi: el widget no los acepta, y la API
-  los exige en POST /transactions. Los pide el backend (story #4) en cada
-  intento, porque rotan. Este script no los conoce ni los guarda: aquí solo
-  vive la aceptación del lector, que tampoco se guarda en ningún lado.
+  los exige en POST /transactions. El backend consulta los datos vigentes del
+  comercio en cada intento, pero descarta los tokens porque este flujo usa el
+  widget. Este script no los conoce ni los guarda; la aceptación del lector
+  tampoco se almacena.
 */ -}}
 <script>
   (function () {
     'use strict';
 
     var ENDPOINT = '/api/wompi/signature';
+    var WIDGET_URL = 'https://checkout.wompi.co/widget.js';
     var TIMEOUT_MS = 15000;
 
     var MESSAGES = {
@@ -125,7 +127,11 @@
         var payload = {
           currency: 'COP',
           post: section.getAttribute('data-reader-support-post') || '',
-          environment: section.getAttribute('data-wompi-environment') || ''
+          environment: section.getAttribute('data-wompi-environment') || '',
+          consents: {
+            terms: !!section.querySelector('[data-reader-support-consent="terms"]:checked'),
+            personalData: !!section.querySelector('[data-reader-support-consent="personal-data"]:checked')
+          }
         };
         if (amount !== null) {
           // El monto viaja en pesos, que es la unidad con la que el panel
@@ -154,6 +160,65 @@
         });
       }
 
+      function loadWidget() {
+        if (window.WidgetCheckout) return Promise.resolve();
+        if (window.wompiWidgetPromise) return window.wompiWidgetPromise;
+
+        window.wompiWidgetPromise = new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.src = WIDGET_URL;
+          script.async = true;
+          script.onload = function () {
+            if (window.WidgetCheckout) resolve();
+            else reject(new Error('widget no disponible'));
+          };
+          script.onerror = function () {
+            window.wompiWidgetPromise = null;
+            reject(new Error('no se pudo cargar el widget'));
+          };
+          document.head.appendChild(script);
+        }).catch(function (error) {
+          window.wompiWidgetPromise = null;
+          throw error;
+        });
+
+        return window.wompiWidgetPromise;
+      }
+
+      function openCheckout(config) {
+        var termsLink = section.querySelector('[data-reader-support-terms-link]');
+        var personalDataLink = section.querySelector('[data-reader-support-personal-data-link]');
+        if (termsLink && config.termsUrl) termsLink.href = config.termsUrl;
+        if (personalDataLink && config.personalDataUrl) personalDataLink.href = config.personalDataUrl;
+
+        if (
+          !config.publicKey || !config.reference || !config.signature ||
+          config.currency !== 'COP' || !Number.isSafeInteger(config.amountInCents) ||
+          !/^https?:\/\//.test(config.redirectUrl)
+        ) return Promise.reject(new Error('respuesta de firma inválida'));
+
+        return loadWidget().then(function () {
+          var checkout = new window.WidgetCheckout({
+            currency: config.currency,
+            amountInCents: config.amountInCents,
+            reference: config.reference,
+            publicKey: config.publicKey,
+            signature: { integrity: config.signature },
+            redirectUrl: config.redirectUrl
+          });
+          checkout.open(function (result) {
+            // finishpayment solo indica que Wompi cerró el flujo del widget;
+            // la página de resultado y la confirmación del webhook llegan en
+            // historias posteriores. Nunca se anuncia aquí un pago aprobado.
+            if (result && result.transaction && result.transaction.id) {
+              announce('El checkout terminó. Esta página todavía no muestra el resultado del pago.');
+            } else {
+              announce('El checkout se cerró. Si no completaste el pago, puedes intentarlo de nuevo.');
+            }
+          });
+        });
+      }
+
       consents.forEach(function (consent) {
         consent.addEventListener('change', function () {
           syncConsentState();
@@ -177,17 +242,19 @@
         pay.disabled = true;
         announce(MESSAGES.pending);
 
-        requestSignature(amount).then(function () {
-          inFlight = false;
-          // La story #4 abre aquí el checkout de Wompi. Todavia no hay
-          // backend, así que esta rama no se alcanza; cuando llegue, abrira
-          // el checkout y no anunciará un pago confirmado desde aquí.
-          syncConsentState();
-          announce(MESSAGES.failed);
+        requestSignature(amount).then(function (config) {
+          return openCheckout(config).then(function () {
+            inFlight = false;
+            syncConsentState();
+          });
         }, function () {
           inFlight = false;
           syncConsentState();
           announce(amount === null ? MESSAGES.noAmount : MESSAGES.failed);
+        }).catch(function () {
+          inFlight = false;
+          syncConsentState();
+          announce(MESSAGES.failed);
         });
       });
 
