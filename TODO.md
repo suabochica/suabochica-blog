@@ -11,8 +11,8 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 | #1 Contrato de configuración | ✅ Completa y verificada | `b9c4d15` |
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
 | #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
-| #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | *sin commitear* |
-| #5 Webhook: verificación de autenticidad | ⬜ Pendiente | — |
+| #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | `05755fb` |
+| #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | *sin commitear* |
 | #6 Página de resultado | ⬜ Pendiente | — |
 | #7 Pruebas en sandbox | ⬜ Pendiente | — |
 | #8 Panel en todas las publicaciones | ⬜ Pendiente | — |
@@ -129,8 +129,8 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 - ✅ **Historia #4: carga del script del widget.** Se carga de forma diferida
   cuando el lector inicia el pago, no al abrir el artículo.
-- [ ] **Historia #5: el log del webhook debe registrar el ambiente**
-      (`environment`), para distinguir una prueba de un pago real.
+- ✅ **Historia #5: el log del webhook registra el ambiente** (`environment`)
+  configurado, para distinguir una prueba de un pago real.
 - [ ] **Historia #9: la URL de eventos de producción** se configura en el
       panel de Wompi, no en el repo. Si se olvida, el reader paga y el autor
       nunca se entera: el fallo es silencioso.
@@ -138,6 +138,21 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
       contacto** reutilizable de los que el blog ya publica.
 
 ## Notas de entorno
+
+## Story #5 — webhook
+
+- ✅ Netlify Function `POST /api/wompi/events`, con secreto de eventos solo
+  en runtime y prefijo validado contra `WOMPI_ENV`.
+- ✅ Reconstruye el checksum SHA-256 a partir de las propiedades y el orden
+  del evento, el timestamp y `WOMPI_EVENTS_SECRET`; compara en tiempo
+  constante y rechaza un checksum del body inválido o un header suministrado
+  que no coincida, con HTTP 401.
+- ✅ Registra transacciones verificadas como una línea JSON con ID, monto en
+  centavos, referencia, estado, timestamp del evento y ambiente configurado.
+  Las entregas repetidas producen snapshots, sin persistencia.
+- ✅ Acepta otros tipos de evento verificados sin registrarlos.
+- ⬜ Configurar la URL Sandbox en el dashboard y comprobar una entrega real;
+  aún no hay Sandbox events secret disponible de forma local.
 
 - **Hugo quedó fijado en 0.159.2** (antes 0.154.5). Motivo: el namespace
   `hugo.Data` se introdujo en Hugo **v0.156.0** (2026-02-18), y

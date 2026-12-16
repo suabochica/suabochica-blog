@@ -235,12 +235,12 @@ publica sin panel de aportes: es el comportamiento esperado en un checkout
 recién clonado, y lo que permite que `hugo` compile sin credenciales en
 ningún lado.
 
-Para probar también la Netlify Function, usa `netlify dev` en vez de `hugo
-server`, porque el servidor de Hugo no ejecuta funciones. Define localmente
-`WOMPI_ENV=sandbox`, `WOMPI_PUB_KEY`, `WOMPI_INTEGRITY_SECRET` y las dos
-variables `HUGO_PARAMS_WOMPI_*` anteriores; no pongas estos valores en el
-repositorio ni los compartas por chat. La llave pública y el integrity secret
-deben pertenecer al sandbox.
+Para probar también las Netlify Functions, usa `netlify dev` en vez de `hugo
+server`, porque el servidor de Hugo no ejecuta funciones. Para la firma define
+localmente `WOMPI_ENV=sandbox`, `WOMPI_PUB_KEY`, `WOMPI_INTEGRITY_SECRET` y
+las dos variables `HUGO_PARAMS_WOMPI_*` anteriores. Para recibir eventos
+añade `WOMPI_EVENTS_SECRET`. No pongas estos valores en el repositorio ni los
+compartas por chat; todas las credenciales deben pertenecer al sandbox.
 
 ## Cómo se decide si el panel se dibuja
 
@@ -282,6 +282,13 @@ La validación de los flags de consentimiento evita iniciar el flujo si no
 llegan ambos marcados, pero no constituye almacenamiento de una prueba del
 consentimiento. La suficiencia de este flujo frente a los requisitos legales
 se revisará con la política de privacidad (story #10).
+
+Wompi envía `transaction.updated` a la Netlify Function `POST
+/api/wompi/events`. El endpoint valida el checksum con el secreto de eventos
+del ambiente configurado y escribe una línea JSON por notificación válida en
+los logs de la función; no persiste transacciones. Otros tipos de evento se
+aceptan y se ignoran. Configura la URL completa de esa ruta en el dashboard de
+Wompi para cada ambiente por separado.
 
 El panel vive en `layouts/partials/article-template.html`, así que se dibuja
 en todos los posts cuando hay una public key configurada. El post piloto

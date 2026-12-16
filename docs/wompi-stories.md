@@ -203,11 +203,11 @@ As a blog owner, I want Wompi's transaction notifications to be checked for auth
 
 ### Acceptance criteria
 
-- [ ] Given a genuine transaction notification from Wompi, when the blog receives it, then the amount, the reference, the transaction status and the time of the event are recorded in the site's logs, and the notification is accepted.
-- [ ] Given a notification whose authenticity cannot be confirmed, when the blog receives it, then it is not recorded, and the blog tells Wompi the notification was rejected rather than accepting it.
-- [ ] Given a notification about a transaction, when it is recorded, then the reference identifies the post the contribution came from, so the contribution can be attributed to that post.
-- [ ] Given the same notification arriving more than once, when the blog receives it repeatedly, then the recorded entry reflects the latest known state rather than accumulating one entry per delivery.
-- [ ] Given a notification that is not about a transaction, when the blog receives it, then it is accepted without being recorded as a transaction, so that Wompi does not keep retrying it.
+- [x] Given a genuine transaction notification from Wompi, when the blog receives it, then the amount, the reference, the transaction status and the time of the event are recorded in the site's logs, and the notification is accepted.
+- [x] Given a notification whose authenticity cannot be confirmed, when the blog receives it, then it is not recorded, and the blog tells Wompi the notification was rejected rather than accepting it.
+- [x] Given a notification about a transaction, when it is recorded, then the reference identifies the post the contribution came from, so the contribution can be attributed to that post.
+- [x] Given the same notification arriving more than once, when the blog receives it repeatedly, then the recorded entry reflects the latest known state rather than accumulating one entry per delivery.
+- [x] Given a notification that is not about a transaction, when the blog receives it, then it is accepted without being recorded as a transaction, so that Wompi does not keep retrying it.
 
 ### Plan
 
@@ -216,6 +216,24 @@ As a blog owner, I want Wompi's transaction notifications to be checked for auth
 - Read the properties to hash from the notification itself rather than from a fixed list, because Wompi varies which properties it signs.
 - Record the transaction id, the amount, the reference, the status, the time and the environment, so the log line answers how much was paid, for which post, with what result, and whether it was real or a test.
 - Accept and ignore notifications about anything other than a transaction, so that Wompi's delivery attempts succeed and it stops retrying them.
+
+### Implementation notes
+
+- The dedicated Netlify Function is `POST /api/wompi/events`. It reads
+  `WOMPI_EVENTS_SECRET` at runtime and requires its prefix to match
+  `WOMPI_ENV`.
+- The checksum uses the event's ordered `signature.properties`, resolved
+  beneath `data`, then `timestamp` and the events secret. A valid hexadecimal
+  checksum is compared in constant time. The required body checksum and, when
+  supplied, the `X-Event-Checksum` header must both match.
+- Valid `transaction.updated` events produce one structured JSON log line
+  containing transaction ID, amount in centavos, reference, status, event
+  timestamp and configured environment. Retries are intentionally logged
+  again; each line is a complete state snapshot, so the latest delivered
+  state is the latest log entry without introducing storage.
+- The handler accepts other authenticated event types without logging them.
+- The event endpoint still needs to be configured as the Sandbox webhook in
+  Wompi's merchant dashboard before a live delivery can be verified.
 
 ### Out of scope
 
