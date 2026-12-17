@@ -290,6 +290,30 @@ los logs de la función; no persiste transacciones. Otros tipos de evento se
 aceptan y se ignoran. Configura la URL completa de esa ruta en el dashboard de
 Wompi para cada ambiente por separado.
 
+El lector aterriza en `/gracias` al terminar el checkout. Esa página consulta
+`GET /api/wompi/transaction?id=...`, la Netlify Function que lee la private
+key en runtime y le pide a Wompi el estado de la transacción. La respuesta es
+un veredicto —`approved`, `rejected` o `pending`— más el monto, nunca la
+transacción cruda: la de Wompi trae el email del lector y el blog no recoge
+datos personales. La private key no sale del servidor en ningún momento, y la
+página no hace ninguna petición que la contenga.
+
+El endpoint solo responde para transacciones cuya `reference` empieza por
+`blog-`, el prefijo que genera el endpoint de firma. La página de resultado no
+tiene sesión, así que sin esa comprobación cualquiera que obtuviera un
+identificador de transacción podría consultar el monto del aporte de otra
+persona.
+
+Un detalle del widget que conviene no olvidar: **no redirige solo cuando hay
+un callback**. El `finishpayment` del widget llama al callback que le pase el
+panel, y solo redirige a `redirectUrl` si no hay ninguno. Por eso el callback
+del panel redirige a mano, reproduciendo el formato de Wompi
+(`redirectUrl?id=<txn_id>&env=<test|prod>`) y añadiendo `post`, el slug del
+artículo, para que la página pueda ofrecer volver a intentarlo desde donde
+se leyó. El parámetro `env` es una pista, no la verdad: viene de la public
+key, y el backend ya sabe en qué ambiente está configurado, así que si no
+cuadra lo ignora y consulta el suyo.
+
 El panel vive en `layouts/partials/article-template.html`, así que se dibuja
 en todos los posts cuando hay una public key configurada. El post piloto
 (`content/post/2026-12-11-prueba-panel-aportes-wompi.md`) es el lugar donde se
@@ -328,7 +352,7 @@ Los permisos que hacen falta:
 |---|---|---|
 | `script-src` | `https://checkout.wompi.co` | el script del widget |
 | `frame-src` | `https://checkout.wompi.co` | el checkout vive en un iframe |
-| `connect-src` | `'self'` | el panel habla con `/api/wompi/signature`, mismo origen |
+| `connect-src` | `'self'` | el panel habla con `/api/wompi/signature` y la página de resultado con `/api/wompi/transaction`, los dos del mismo origen |
 
 Si se omite `frame-src` el checkout no se ve; si se omite `script-src` el
 widget ni se carga. El síntoma es que **todo funciona en local y falla solo en

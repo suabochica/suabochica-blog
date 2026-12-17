@@ -43,7 +43,8 @@ Lector en blog.suabochica.com/post/x │
   ├─ Widget de Wompi (checkout embebido) ──▶ Wompi procesa el pago
   │
   ├─ redirect-url ──▶ /gracias?id=...&env=...  (página informativa, consulta el veredicto)
-  │
+  │                     └─GET /api/wompi/transaction──▶ backend ──▶ Wompi (private key)
+  │                                                   └─ veredicto: approved / rejected / pending
   └─ Wompi ──POST webhook──▶ Netlify Function ──▶ valida checksum
  (events secret, sin persistir)                    └─ log en Netlify
 ```
@@ -258,11 +259,11 @@ As a reader, I want to see what happened to my payment after the checkout closes
 
 ### Acceptance criteria
 
-- [ ] Given a reader whose payment was approved, when they arrive at the result page, then they see a confirmation that their contribution was received and how much it was.
-- [ ] Given a reader whose payment was declined or cancelled, when they arrive at the result page, then they see that the payment did not go through, and they are offered the option to try again.
-- [ ] Given a reader whose payment outcome cannot be determined, when they arrive at the result page, then they are told the outcome could not be confirmed yet, and nothing claims the payment succeeded.
-- [ ] Given a reader who reaches the result page without a transaction to look up, when the page loads, then it explains that there is nothing to show and offers a way back to the blog.
-- [ ] Given the result page, when a reader inspects it, then the private key and the events secret appear nowhere in the page or in any request the page makes.
+- [x] Given a reader whose payment was approved, when they arrive at the result page, then they see a confirmation that their contribution was received and how much it was.
+- [x] Given a reader whose payment was declined or cancelled, when they arrive at the result page, then they see that the payment did not go through, and they are offered the option to try again.
+- [x] Given a reader whose payment outcome cannot be determined, when they arrive at the result page, then they are told the outcome could not be confirmed yet, and nothing claims the payment succeeded.
+- [x] Given a reader who reaches the result page without a transaction to look up, when the page loads, then it explains that there is nothing to show and offers a way back to the blog.
+- [x] Given the result page, when a reader inspects it, then the private key and the events secret appear nowhere in the page or in any request the page makes.
 
 ### Plan
 
@@ -279,6 +280,63 @@ As a reader, I want to see what happened to my payment after the checkout closes
 - The blog's own privacy policy. Story #10 adds it.
 - Promoting the panel to the rest of the posts. Story #8 does that.
 - Any way for the reader to retry from the result page beyond a link back to the contribution panel.
+
+### Implementation notes
+
+- The result page is `content/page/gracias.md`, rendered by
+  `layouts/_default/wompi-result.html`. It is a normal Hugo page: the build is
+  untouched and every reader gets the same page, because what changes at
+  runtime is only the verdict. The template never prints `.Content`: the page
+  body is the page itself.
+- The page carries the five possible outcomes already written in the markup
+  (`approved`, `rejected`, `pending`, `unavailable`, `empty`), and the script
+  in `layouts/partials/wompi-result-script.html` reveals the one that applies
+  and hides the others.
+- The verdict comes from `GET /api/wompi/transaction?id=...`, the Netlify
+  Function in `netlify/functions/wompi-transaction.mjs`. It reads
+  `WOMPI_PRV_KEY` at runtime and requires its prefix to match `WOMPI_ENV`.
+  The endpoint answers a verdict (`approved` / `rejected` / `pending`), the
+  amount, the currency and the environment; it never answers the raw
+  transaction, because that carries the reader's email and other personal data
+  that the blog decided not to collect.
+- `APPROVED` is approved; `DECLINED`, `ERROR` and `VOIDED` are rejected; every
+  other status is `pending`. `VOIDED` is not reachable from the reader (it is
+  what happens when the merchant voids an approved card payment), but it is
+  treated as rejected rather than as "unknown".
+- The endpoint only answers for transactions whose `reference` starts with
+  `blog-`, the prefix that the signature endpoint generates. The result page
+  has no session, so without that check anyone who obtained a transaction id
+  (a shared browser, a synced history, a pasted link) could read the amount of
+  somebody else's contribution.
+- The reader gets to the page because the widget does **not** redirect on its
+  own when a `finishpayment` callback exists — it only calls the callback. The
+  callback in `layouts/partials/reader-support-script.html` therefore
+  redirects by hand, reproducing the format Wompi uses
+  (`redirectUrl?id=<txn_id>&env=<test|prod>`) and adding `post`, the slug of
+  the article, so the page can offer a retry that leads back to the panel.
+- The `env` parameter is a hint, not the truth: Wompi derives it from the
+  public key, and the backend already knows which environment it is
+  configured for. A hint that does not match is ignored, and the backend
+  queries its own environment.
+- The copy says what is known, never why. "The payment did not go through" is
+  a fact; "the money was not debited" and "Wompi has not confirmed it yet" are
+  claims about the cause that the blog cannot make — a Wompi `ERROR` does not
+  guarantee that nothing was charged, a `VOIDED` transaction *was* charged and
+  then voided, and a backend error does not mean Wompi is slow. That is why
+  there is a separate `unavailable` outcome for "we could not check", distinct
+  from `pending` for "the transaction is still open".
+- The result page needs two project-level CSS rules
+  (`assets/css/_extra.scss`): the outcome blocks are `.sua-stack`, whose
+  `display: flex` beats the browser's default `[hidden] { display: none }`
+  (the design system solves the same problem the same way for its own
+  components), and the live region is visually hidden so its words are
+  announced without being shown twice.
+- Without JavaScript the page shows "Consultando el estado de tu pago…" and the
+  link back to the blog. The link is in the markup, not added by the script,
+  so the reader is never left without an exit.
+- `pnpm test:wompi` runs the function against a simulated Wompi and checks the
+  verdicts, the error paths, the validation of the transaction id, the
+  reference check, and that the response leaks no personal data.
 
 ### Suggestions (your call)
 

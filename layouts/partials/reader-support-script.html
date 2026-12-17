@@ -22,6 +22,11 @@
     - Si el intento falla, escribe el motivo en la región viva
       (role="status"), sin mover el foco y sin afirmar nunca que el pago
       quedó confirmado.
+    - Al terminar el checkout, lleva al lector a la página de resultado
+      (story #6) con el identificador de la transacción. El widget no
+      redirige solo cuando hay un callback, así que el callback redirige a
+      mano. La página de resultado es la que consulta a Wompi y dice si el
+      pago se aprobó; aquí nunca se anuncia un pago aprobado.
 
   Regla única de operabilidad:
 
@@ -185,6 +190,37 @@
         return window.wompiWidgetPromise;
       }
 
+      // Lleva al lector a la pagina de resultado con el identificador de la
+      // transaccion, que es lo que el widget de Wompi haria por su cuenta si
+      // no hubiera un callback (hace redirectUrl?id=<txn_id>&env=<test|prod>).
+      //
+      // Se reproduce ese formato a proposito: la pagina de resultado espera
+      // `id` y `env`. El `env` se deriva de la public key, igual que hace
+      // Wompi (`publicKey.split("_")[1]`): "test" o "prod". Es una pista, no
+      // la verdad: el backend sabe en que ambiente esta configurado y
+      // consulta ese, ignorando la pista si no cuadra.
+      //
+      // El `post` es el slug del articulo, para que la pagina de resultado
+      // pueda ofrecer volver a intentarlo desde el articulo donde se leyo.
+      function redirectToResult(redirectUrl, transactionId) {
+        try {
+          var url = new URL(redirectUrl);
+          url.searchParams.set('id', transactionId);
+
+          var publicKey = section.getAttribute('data-wompi-public-key') || '';
+          var environment = section.getAttribute('data-wompi-environment') || '';
+          var envHint = publicKey.split('_')[1] === 'prod' ? 'prod' : 'test';
+          if (environment) url.searchParams.set('env', envHint);
+
+          var post = section.getAttribute('data-reader-support-post') || '';
+          if (post) url.searchParams.set('post', post);
+
+          window.location.assign(url.toString());
+        } catch (e) {
+          announce('El checkout terminó. Vuelve al blog para ver el resultado del pago.');
+        }
+      }
+
       function openCheckout(config) {
         var termsLink = section.querySelector('[data-reader-support-terms-link]');
         var personalDataLink = section.querySelector('[data-reader-support-personal-data-link]');
@@ -207,11 +243,18 @@
             redirectUrl: config.redirectUrl
           });
           checkout.open(function (result) {
-            // finishpayment solo indica que Wompi cerró el flujo del widget;
-            // la página de resultado y la confirmación del webhook llegan en
-            // historias posteriores. Nunca se anuncia aquí un pago aprobado.
+            // finishpayment solo indica que Wompi cerró el flujo del widget.
+            // El widget NO redirige solo: si existe un callback (este), el
+            // redireccionamiento automatico a redirectUrl no ocurre. Por eso
+            // el callback tiene que hacer la redireccion a mano, que es lo
+            // que lleva al lector a la pagina de resultado (story #6).
+            //
+            // La pagina de resultado es la unica que puede decir si el pago
+            // se aprobo: consulta a Wompi a traves del backend. Aqui nunca se
+            // anuncia un pago aprobado, porque el widget no lo sabe.
             if (result && result.transaction && result.transaction.id) {
-              announce('El checkout terminó. Esta página todavía no muestra el resultado del pago.');
+              announce('El checkout terminó. Te llevamos a la página con el resultado.');
+              redirectToResult(config.redirectUrl, result.transaction.id);
             } else {
               announce('El checkout se cerró. Si no completaste el pago, puedes intentarlo de nuevo.');
             }

@@ -12,8 +12,8 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
 | #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
 | #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | `05755fb` |
-| #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | *sin commitear* |
-| #6 Página de resultado | ⬜ Pendiente | — |
+| #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | `eb3515f` |
+| #6 Página de resultado | ✅ Implementada y verificada | *sin commitear* |
 | #7 Pruebas en sandbox | ⬜ Pendiente | — |
 | #8 Panel en todas las publicaciones | ⬜ Pendiente | — |
 | #9 Corte a producción | ⬜ Pendiente | — |
@@ -139,6 +139,70 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Notas de entorno
 
+## Story #6 — página de resultado
+
+- ✅ Página `content/page/gracias.md`, renderizada por
+  `layouts/_default/wompi-result.html`. Es una página de Hugo normal: el build
+  no se toca y todos los lectores reciben la misma página.
+- ✅ Los cinco desenlaces posibles van escritos en el marcado (`approved`,
+  `rejected`, `pending`, `unavailable`, `empty`); el script de
+  `layouts/partials/wompi-result-script.html` muestra el que aplica y oculta
+  los demás.
+- ✅ Netlify Function `GET /api/wompi/transaction?id=...`, con la private key
+  solo en runtime y prefijo validado contra `WOMPI_ENV`. Consulta
+  `GET /v1/transactions/{id}` de Wompi con la private key como `Bearer`.
+- ✅ La respuesta es un veredicto (`approved` / `rejected` / `pending`), el
+  monto y el ambiente. **Nunca** la transacción cruda: la de Wompi trae el
+  email del lector, y el blog no recoge datos personales.
+- ✅ `APPROVED` es aprobado; `DECLINED`, `ERROR` y `VOIDED` son rechazado;
+  cualquier otro estado es `pending`. El caso "no se pudo confirmar" es un
+  desenlace de primera clase, no un error: nunca se anuncia un pago aprobado
+  que no lo está.
+- ✅ La copia dice lo que se sabe, nunca por qué. "El pago no se completó" es
+  un hecho; "el dinero no se descontó" y "Wompi aún no confirma" son
+  afirmaciones sobre la causa que el blog no puede hacer (un `ERROR` de Wompi
+  no garantiza que no se haya cobrado, un `VOIDED` sí fue un cobro anulado, y
+  un error del backend no significa que Wompi tarde). Por eso hay un
+  desenlace `unavailable` ("no pudimos verificar") distinto de `pending`
+  ("la transacción sigue abierta").
+- ✅ El endpoint solo responde para transacciones cuya `reference` empieza por
+  `blog-`, el prefijo que genera el endpoint de firma. La página de resultado
+  no tiene sesión, así que sin esa comprobación cualquiera que obtuviera un
+  identificador de transacción podría leer el monto del aporte de otra
+  persona.
+- ✅ El lector llega a la página porque **el widget no redirige solo cuando
+  hay un callback**: el `finishpayment` del panel redirige a mano,
+  reproduciendo el formato de Wompi (`redirectUrl?id=<txn_id>&env=<test|prod>`).
+  El `env` es una pista: si no cuadra con el ambiente configurado, el backend
+  lo ignora y consulta el suyo.
+- ✅ `pnpm test:wompi` (`scripts/test-wompi-transaction.mjs`) corre la función
+  contra un Wompi simulado: los veredictos, los caminos de error, la
+  validación del identificador y la ausencia de datos personales en la
+  respuesta.
+- ✅ Verificado en el navegador contra `netlify dev`: los siete caminos
+  (aprobado, rechazado, pendiente, sin respuesta por error del servidor, sin
+  respuesta por red caída, no encontrada, y aprobado sin monto) muestran un
+  solo desenlace y ofrecen el camino de vuelta al blog. Los casos de error
+  caen en `unavailable`, nunca en "aprobado".
+- ✅ Sin JavaScript, la página muestra el enlace de vuelta al blog: está en
+  el marcado, no lo añade el script, así que el lector nunca se queda sin
+  salida.
+
+### Un detalle que costó encontrar
+
+- El widget de Wompi **solo redirige a `redirectUrl` si no hay un callback**
+  de `finishpayment`. Con callback, únicamente lo invoca. Sin el cambio en
+  `reader-support-script.html`, la página de resultado nunca se habría
+  abierto.
+
+### Otro detalle: `hidden` no oculta nada aquí
+
+- Los bloques de desenlace son `.sua-stack`, y `.sua-stack` pone
+  `display: flex`, que gana al `[hidden] { display: none }` por defecto del
+  navegador. Sin una regla propia, **todos los desenlaces se veían a la vez**.
+  `assets/css/_extra.scss` añade la regla, que es exactamente lo que hace el
+  design system con sus propios componentes.
+
 ## Story #5 — webhook
 
 - ✅ Netlify Function `POST /api/wompi/events`, con secreto de eventos solo
@@ -174,14 +238,10 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Orden de trabajo restante
 
-1. #5 — el webhook, con el checksum verificado contra los ejemplos de la
-   documentación de Wompi.
-2. #6 — la página de resultado. Requiere la private key, que hasta ahora no
-   se usa en ninguna parte.
-3. #7 — las pruebas en sandbox, que dependen de #4 y #5.
-4. #8 — promover el panel y borrar el post piloto.
-5. #9 — el corte a producción.
-6. #10 — la política de privacidad.
+1. #7 — las pruebas en sandbox, que dependen de #4, #5 y #6.
+2. #8 — promover el panel y borrar el post piloto.
+3. #9 — el corte a producción.
+4. #10 — la política de privacidad.
 
 ## Story #4 — lo implementado
 
@@ -211,9 +271,10 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 - ✅ Con la configuración temporal de sandbox, Wompi abrió el checkout real y
   mostró `$5.000 COP` para el monto elegido. No se eligió un medio de pago ni
   se envió una transacción.
-- ⬜ Al implementar la story #6, navegar desde el callback del widget a la
-  página de resultado con el ID de transacción y el ambiente. El widget llama
-  al callback en vez de hacer su redirección automática cuando se proporciona.
+- ✅ Al implementar la story #6, navegar desde el callback del widget a la
+  página de resultado con el ID de transacción, el ambiente y el slug del
+  artículo. El widget llama al callback en vez de hacer su redirección
+  automática cuando se proporciona.
 
 ### Consentimientos y acceptance tokens
 

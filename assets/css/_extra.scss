@@ -262,3 +262,39 @@
 .sua-code-block .err {
   color: var(--sua-error);
 }
+
+/* Wompi result page (story #6): the outcome blocks are .sua-stack, which sets
+   `display: flex`. That beats the browser's default `[hidden] { display: none }`,
+   so a hidden outcome would stay visible and the reader would see every
+   verdict at once. The design system solves this the same way for its own
+   components (`.sua-code-block[hidden] { display: none }`, and so on), so this
+   follows that convention rather than inventing a parallel mechanism. */
+[data-wompi-result-outcome][hidden] {
+  display: none;
+}
+
+/* The live region of the result page carries the same words as the visible
+   block, so it is announced to a screen reader without being shown twice on
+   the screen. This is the standard visually-hidden pattern; it keeps the
+   region in the accessibility tree (so `role="status"` still announces it)
+   while taking it out of the visual flow. */
+[data-wompi-result-status] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The plain .sua-badge has no colour for its dot: the design system only
+   defines one for the success and error variants. The pending and
+   "sin respuesta" badges would show an invisible dot, so they get the
+   muted token, which is what a neutral state should look like. */
+[data-wompi-result-outcome="pending"] .sua-badge__dot,
+[data-wompi-result-outcome="unavailable"] .sua-badge__dot {
+  background: var(--sua-text-muted);
+}

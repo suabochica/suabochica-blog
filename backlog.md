@@ -18,7 +18,7 @@ Expensive decisions: modo de integración (Widget de Wompi), dónde vive la firm
 4. Enviar al lector al checkout de Wompi con el monto y la referencia del post, para que el pago se procese por el medio que el lector prefiera (tarjeta, PSE, Nequi o Bancolombia) y quede atribuible al post que leyó. Requires: #3
 5. Recibir los avisos de cambio de estado de transacción y verificar que sean genuinos, para saber en los logs cuándo se aprueba, rechaza o deja de pagarse un aporte, sin exponer las llaves privadas al navegador. Requires: #1
 6. Mostrar al lector una página de resultado tras el pago, para que sepa que terminó y qué sigue, sin afirmar que el pago fue confirmado mientras Wompi no lo diga. Requires: #4
-7. Probar el flujo completo en sandbox con los tres desenlaces que el sandbox permite (approved, declined y error), para saber que los tres se reportan bien y que el dinero de prueba nunca llega a la cuenta real. Requires: #4, #5
+7. Probar el flujo completo en sandbox con los tres desenlaces que el sandbox permite (approved, declined y error), para que se sepa que los tres se reportan bien y que el dinero de prueba nunca llega a la cuenta real. Requires: #4, #5, #6
 8. Activar el panel en todas las publicaciones, para que cualquier artículo pueda recibir aportes y no solo el post de prueba. Requires: #7
 9. Pasar a llaves de producción y verificar un aporte real, para que el blog reciba dinero de verdad con los mismos montos y la misma referencia por post. Requires: #8
 10. Publicar la política de privacidad del blog y el vínculo a los contratos de Wompi, para que el lector sepa qué pasa con sus datos antes de pagar. Requires: #3
@@ -74,7 +74,8 @@ Lector en blog.suabochica.com/post/x │
   │
   ├─ Widget de Wompi (checkout embebido) ──▶ Wompi procesa el pago
   │
-  ├─ redirect-url ──▶ /gracias  (página informativa, NO valida)
+  ├─ redirect-url ──▶ /gracias  (página informativa, consulta el veredicto)
+  │                     └─GET /api/wompi/transaction──▶ backend ──▶ GET /v1/transactions/{id} (private key)
   │
   └─ Wompi ──POST webhook──▶ Netlify Function ──▶ valida checksum del evento
  (secret events, sin persistir)

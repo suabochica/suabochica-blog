@@ -18,6 +18,7 @@ pnpm install         # Install the pinned suabochica-design-system package
 pnpm sync:ds         # Copy dist/styles tree → static/design-system/ and dist/icons → assets/design-system/icons/
 pnpm check:ds        # Verify static/design-system/ and assets/design-system/icons/ match node_modules
 pnpm check:wompi     # Verify the Wompi env vars for the selected environment (never prints values)
+pnpm test:wompi      # Run the Wompi transaction endpoint against a simulated Wompi
 ```
 
 Hugo uses the Dart Sass transpiler for `main.scss`, which requires the **native** Dart Sass binary (`sass --embedded`). The npm `sass` package is pure-JS and cannot serve Hugo. Locally it lives at `~/.local/dart-sass/sass` (on PATH); Netlify downloads the official `dart-sass-1.107.1-linux-x64` release in its build command (`netlify.toml`).
@@ -47,6 +48,7 @@ Hugo uses the Dart Sass transpiler for `main.scss`, which requires the **native*
 ```
 content/
   post/              # 50 published blog posts (Markdown, TOML frontmatter)
+  page/              # Standalone pages (gracias: the Wompi result page)
   images/            # Post images by subdirectory: blockchain/ react/ microservices/
                      #   storybook/ emacs/ kokolock/ tacito/ sudamerica/
                      #   tipos_moviles/ cuadrante_phi/ funtlz/
@@ -70,9 +72,11 @@ src/
     tools/           # 1 org (unpublished)
   security/          # 1 org (unpublished, English)
   storybook/         # 6 org (all published)
-scripts/             # Node helper scripts: design-system sync/check + Wompi config check
+scripts/             # Node helper scripts: design-system sync/check + Wompi config check and tests
 docs/                # Project documentation (Wompi stories and setup guide)
 layouts/             # Project-level Hugo templates (baseof.html override for DS boundary)
+  _default/
+    wompi-result.html# Result page template for the Wompi contribution flow
 static/              # Project-level static assets
   design-system/     # Copied from suabochica-design-system/dist/styles/ (CSS, fonts, licenses)
 slides/
@@ -138,7 +142,12 @@ categories = ["optional"]
 - **ReaderSupport script**: `layouts/partials/reader-support-script.html` is a self-contained IIFE included inside the panel's own section (the design system's pattern), with no dependencies. It posts to `/api/wompi/signature`, then loads `checkout.wompi.co/widget.js` only when the reader starts a payment. On failure it writes the reason into the live region without moving focus and without claiming the payment succeeded. The signing endpoint is the Netlify Function in `netlify/functions/wompi-signature.mjs`.
 - **Wompi checkout script**: `checkout.wompi.co/widget.js` is injected only after the reader starts a payment and the signing endpoint returns a valid config. Readers who do not engage with the panel do not download the third-party script.
 - **Wompi events**: `netlify/functions/wompi-events.mjs` handles `POST /api/wompi/events`. It rebuilds the checksum from the event's ordered `signature.properties`, timestamp and runtime `WOMPI_EVENTS_SECRET`, compares it in constant time, and logs only verified `transaction.updated` snapshots as JSON including the configured environment. It accepts other authenticated event types without logging. No transaction data is persisted.
-- **No response headers configured**: the site sets no `_headers` file, no headers block in `netlify.toml`, and no CSP. If a CSP is ever added, the Wompi widget needs `script-src https://checkout.wompi.co` and `frame-src https://checkout.wompi.co`, and the panel's own `/api/wompi/signature` call needs `connect-src 'self'`. Missing `frame-src` or `script-src` breaks the widget only in production, because CSP is applied at the CDN and not by the dev server. See `docs/wompi-setup.md`.
+- **Wompi result page**: `content/page/gracias.md` is rendered by `layouts/_default/wompi-result.html` (a normal Hugo page, so the build is untouched; the template never prints `.Content`). The page carries the five possible outcomes already written in the markup (`approved`, `rejected`, `pending`, `unavailable`, `empty`), and `layouts/partials/wompi-result-script.html` reveals the one that applies and hides the rest. The verdict comes from `GET /api/wompi/transaction?id=...`, the Netlify Function in `netlify/functions/wompi-transaction.mjs`, which reads `WOMPI_PRV_KEY` at runtime and queries `GET /v1/transactions/{id}` with it. The function answers a verdict (`approved` for `APPROVED`; `rejected` for `DECLINED`, `ERROR` and `VOIDED`; `pending` for any other status), the amount, the currency and the environment. It never answers the raw transaction, because that carries the reader's email and other personal data the blog decided not to collect. It also only answers for transactions whose `reference` starts with `blog-` (the prefix the signature endpoint generates): the result page has no session, so without that check anyone who obtained a transaction id could read somebody else's contribution amount. `pnpm test:wompi` (`scripts/test-wompi-transaction.mjs`) checks the verdicts, the error paths, the transaction-id validation, the reference check and the absence of personal data in the response.
+- **Wompi result page copy**: the blocks say what is known, never why. "The payment did not go through" is a fact; "the money was not debited" is not (a Wompi `ERROR` does not guarantee it, and a `VOIDED` transaction *was* charged and then voided). `unavailable` is a separate outcome from `pending`: "we could not check" is not "Wompi has not confirmed it yet", and the backend being down does not mean Wompi is slow.
+- **Wompi redirect to the result page**: the widget does **not** redirect on its own when a `finishpayment` callback exists; it only calls the callback. The callback in `layouts/partials/reader-support-script.html` therefore redirects by hand, reproducing Wompi's format (`redirectUrl?id=<txn_id>&env=<test|prod>`) and adding `post`, the article slug, so the page can offer a retry that leads back to the contribution panel. The `env` parameter is a hint derived from the public key, not the truth: the backend queries its own configured environment and ignores a hint that does not match.
+- **Wompi result page CSS**: two rules in `assets/css/_extra.scss`. The outcome blocks are `.sua-stack`, whose `display: flex` beats the browser's default `[hidden] { display: none }` (the design system solves the same problem the same way for its own components); without the override, all the verdicts show at once. And the `role="status"` live region is visually hidden, so its words are announced to a screen reader without being shown twice on screen.
+- **Wompi result page without JavaScript**: the "back to the blog" link is in the markup, not added by the script, so the reader is never left without an exit. The script only adds the per-outcome retry link.
+- **No response headers configured**: the site sets no `_headers` file, no headers block in `netlify.toml`, and no CSP. If a CSP is ever added, the Wompi widget needs `script-src https://checkout.wompi.co` and `frame-src https://checkout.wompi.co`, the panel's own `/api/wompi/signature` call needs `connect-src 'self'`, and the result page's `/api/wompi/transaction` call needs it too. Missing `frame-src` or `script-src` breaks the widget only in production, because CSP is applied at the CDN and not by the dev server. See `docs/wompi-setup.md`.
 - **Wompi pilot post**: `content/post/2026-12-11-prueba-panel-aportes-wompi.md` is the post that exercises the panel end to end. The panel itself lives in the article template, so it currently renders on every post; the pilot post exists to have one place where the behaviour is documented and can be checked. Remove the pilot post when the panel is promoted to all posts for good.
 - **Wompi check**: `pnpm check:wompi` (`scripts/check-wompi.mjs`) reports which Wompi env vars are present/missing per environment and validates credential prefixes; it never prints a value. It is separate from `pnpm check:ds` on purpose.
 - **Wompi docs**: `docs/wompi-setup.md` documents every variable (credential, consumer, browser exposure, Netlify setup); `docs/wompi-stories.md` holds the feature's story breakdown.
