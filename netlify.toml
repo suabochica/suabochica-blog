@@ -6,9 +6,9 @@
 [build.environment]
   NODE_VERSION = "22"
   HUGO_VERSION = "0.159.2"
-  # WOMPI_ENV is a non-secret selector (sandbox/production), but Netlify's
-  # secret scan treats its value as sensitive and matches ordinary prose.
-  SECRETS_SCAN_OMIT_KEYS = "WOMPI_ENV"
+  # These are non-secret selectors (sandbox/production), but Netlify's secret
+  # scan treats their values as sensitive and matches ordinary prose.
+  SECRETS_SCAN_OMIT_KEYS = "WOMPI_ENV,HUGO_PARAMS_WOMPI_ENVIRONMENT"
 
 [context.production.environment]
   HUGO_VERSION = "0.159.2"
