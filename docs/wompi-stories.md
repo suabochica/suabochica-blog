@@ -357,8 +357,8 @@ As a blog owner, I want the payment flow exercised end to end against Wompi's te
 - [ ] Given the test environment, when a payment is completed with Wompi's declined test card, then the result page says the payment did not go through and offers to try again, and the notification recorded in the site's logs shows the declined state.
 - [ ] Given the test environment, when a payment is completed with any other test card, then the result page reports that the payment could not be completed, and the notification recorded in the site's logs shows the error state.
 - [ ] Given the test environment, when the flow is exercised, then no real money moves and the owner's account shows only test transactions.
-- [ ] Given a developer, when they run the configuration check, then it fails when the Wompi credentials do not belong to the environment the site is configured for, so a test credential can never be swapped for a production one unnoticed.
-- [ ] Given a developer, when they run the notification verification tool against a captured notification, then it reports whether the notification is authentic, and it rejects a notification whose contents were altered.
+- [x] Given a developer, when they run the configuration check, then it fails when the Wompi credentials do not belong to the environment the site is configured for, so a test credential can never be swapped for a production one unnoticed.
+- [x] Given a developer, when they run the notification verification tool against a captured notification, then it reports whether the notification is authentic, and it rejects a notification whose contents were altered.
 
 ### Plan
 
@@ -367,6 +367,56 @@ As a blog owner, I want the payment flow exercised end to end against Wompi's te
 - Add the environment check to the configuration command, so the site refuses to build or serve a payment flow whose credentials belong to the other environment.
 - Keep the site pointed at the test environment throughout this story, so nothing here can reach the real account.
 - Record the transactions produced by these runs in the owner's Wompi panel, so there is a visible trail of what was exercised.
+
+### Checklist for the manual Sandbox run
+
+These live checks require the Sandbox credentials in Netlify and the Sandbox
+event URL set to `https://blog.suabochica.com/api/wompi/events`. Verify the
+environment with `pnpm check:wompi` before starting; it must say `sandbox` and
+all four credentials must be present. Keep the site in Sandbox throughout.
+
+For each card below, open the pilot post, select an amount, accept both
+consents, complete the Wompi checkout, note the transaction ID, and wait for
+the result page. The status should appear in the result page; find the
+matching `wompi.transaction.updated` JSON line in Netlify function logs and
+compare its amount, reference, status and `environment` with the checkout and
+result page. Confirm the transaction is marked as a test in Wompi's Sandbox
+dashboard.
+
+| Case | Sandbox card | Expected result page | Expected log status |
+|---|---|---|---|
+| Approved | `4242 4242 4242 4242` | Contribution received | `APPROVED` |
+| Declined | `4111 1111 1111 1111` | Payment did not go through; retry link available | `DECLINED` |
+| Error | Any other test card | Payment could not be completed | `ERROR` |
+
+Use any future expiry and a 3 digit CVC. These are Wompi's published Sandbox
+card scenarios. Do not enter real card details. For a captured webhook JSON
+file, verify its signature without sending it to the endpoint:
+
+```sh
+WOMPI_ENV=sandbox WOMPI_EVENTS_SECRET="$WOMPI_EVENTS_SECRET" \
+  node scripts/verify-wompi-event.mjs /path/to/captured-event.json
+
+# Prove that a signed field alteration is rejected:
+WOMPI_ENV=sandbox WOMPI_EVENTS_SECRET="$WOMPI_EVENTS_SECRET" \
+  node scripts/verify-wompi-event.mjs /path/to/captured-event.json --tamper
+```
+
+The first command exits 0 for an authentic event and nonzero otherwise. The
+second intentionally changes a signed transaction field and must exit 1.
+Store captured notifications outside the repository and do not paste secrets
+into source control or chat.
+
+### Verification completed locally
+
+- ✅ `pnpm test:wompi` covers the three transaction verdicts, webhook checksum
+  success and tampering, log fields, ignored authenticated event types,
+  captured-event verification, and rejection of a production private-key
+  prefix while Sandbox is selected.
+- ✅ `pnpm check:wompi` rejects the current shell because no Wompi credentials
+  or selected environment are configured; it prints no values.
+- ⬜ Live card flows and matching Sandbox webhook logs remain to be run against
+  the configured Netlify deployment.
 
 ### Out of scope
 

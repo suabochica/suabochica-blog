@@ -14,7 +14,7 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 | #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | `05755fb` |
 | #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | `eb3515f` |
 | #6 Página de resultado | ✅ Implementada y verificada | *sin commitear* |
-| #7 Pruebas en sandbox | ⬜ Pendiente | — |
+| #7 Pruebas en sandbox | 🟡 Implementación lista; faltan flujos live | *sin commitear* |
 | #8 Panel en todas las publicaciones | ⬜ Pendiente | — |
 | #9 Corte a producción | ⬜ Pendiente | — |
 | #10 Política de privacidad | ⬜ Pendiente | — |
@@ -217,6 +217,20 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 - ✅ Acepta otros tipos de evento verificados sin registrarlos.
 - ⬜ Configurar la URL Sandbox en el dashboard y comprobar una entrega real;
   aún no hay Sandbox events secret disponible de forma local.
+
+## Story #7 — pruebas en sandbox
+
+- ✅ `pnpm test:wompi` simula los estados `APPROVED`, `DECLINED` y `ERROR`,
+  verifica webhook válido y alterado, los campos de log, tipos de evento
+  ignorados y el rechazo de una credencial de producción en modo Sandbox.
+- ✅ `scripts/verify-wompi-event.mjs` valida un evento capturado con el events
+  secret del ambiente seleccionado y rechaza su alteración (`--tamper`).
+- ✅ `pnpm check:wompi` se ejecutó sin credenciales: detectó ambiente y
+  credenciales ausentes sin revelar valores.
+- ⬜ Pendientes las tres transacciones live con tarjetas de prueba, la
+  comparación con los logs de Sandbox y la comprobación en el dashboard de
+  que solo se crearon transacciones de prueba. El entorno actual no tiene
+  credenciales Wompi configuradas.
 
 - **Hugo quedó fijado en 0.159.2** (antes 0.154.5). Motivo: el namespace
   `hugo.Data` se introdujo en Hugo **v0.156.0** (2026-02-18), y

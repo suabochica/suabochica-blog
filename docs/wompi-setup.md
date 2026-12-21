@@ -242,6 +242,12 @@ las dos variables `HUGO_PARAMS_WOMPI_*` anteriores. Para recibir eventos
 añade `WOMPI_EVENTS_SECRET`. No pongas estos valores en el repositorio ni los
 compartas por chat; todas las credenciales deben pertenecer al sandbox.
 
+Para probar las funciones y el verificador del webhook sin contactar Wompi,
+ejecuta `pnpm test:wompi`. Para verificar un JSON de evento capturado fuera
+del repositorio, usa `scripts/verify-wompi-event.mjs` con
+`WOMPI_ENV=sandbox` y `WOMPI_EVENTS_SECRET`; la opción `--tamper` cambia un
+campo firmado y debe resultar en rechazo.
+
 ## Cómo se decide si el panel se dibuja
 
 El partial `layouts/partials/wompi-config.html` resuelve la configuración y
