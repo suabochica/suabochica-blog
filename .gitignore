@@ -7,3 +7,9 @@
 public/
 resources/
 node_modules/
+
+# Local Netlify folder
+.netlify
+
+# Local credentials for Netlify environment import
+.env.netlify

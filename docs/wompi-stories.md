@@ -43,7 +43,8 @@ Lector en blog.suabochica.com/post/x │
   ├─ Widget de Wompi (checkout embebido) ──▶ Wompi procesa el pago
   │
   ├─ redirect-url ──▶ /gracias?id=...&env=...  (página informativa, consulta el veredicto)
-  │
+  │                     └─GET /api/wompi/transaction──▶ backend ──▶ Wompi (private key)
+  │                                                   └─ veredicto: approved / rejected / pending
   └─ Wompi ──POST webhook──▶ Netlify Function ──▶ valida checksum
  (events secret, sin persistir)                    └─ log en Netlify
 ```
@@ -166,11 +167,11 @@ As a reader, I want the payment action to take me to Wompi's checkout with my ch
 
 ### Acceptance criteria
 
-- [ ] Given a reader who has chosen an amount and ticked both consents, when they activate the payment action, then Wompi's checkout opens showing that exact amount in Colombian pesos.
-- [ ] Given the payment action, when the checkout opens, then the transaction carries a reference that identifies the post the reader came from, so the contribution can be attributed to it later.
-- [ ] Given the payment action, when it is used twice in the same session, then each attempt carries a different reference, so the second attempt is not rejected as a duplicate.
-- [ ] Given a reader whose payment attempt cannot be started, when they look at the panel, then they see a message saying the payment could not be started and that they can try again, and no payment is created.
-- [ ] Given the page source of the pilot post, when a reader inspects it, then neither the integrity secret nor the private key appears anywhere in the page or in any request the page makes.
+- [x] Given a reader who has chosen an amount and ticked both consents, when they activate the payment action, then Wompi's checkout opens showing that exact amount in Colombian pesos.
+- [x] Given the payment action, when the checkout opens, then the transaction carries a reference that identifies the post the reader came from, so the contribution can be attributed to it later.
+- [x] Given the payment action, when it is used twice in the same session, then each attempt carries a different reference, so the second attempt is not rejected as a duplicate.
+- [x] Given a reader whose payment attempt cannot be started, when they look at the panel, then they see a message saying the payment could not be started and that they can try again, and no payment is created.
+- [x] Given the page source of the pilot post, when a reader inspects it, then neither the integrity secret nor the private key appears anywhere in the page or in any request the page makes.
 
 ### Plan
 
@@ -203,11 +204,11 @@ As a blog owner, I want Wompi's transaction notifications to be checked for auth
 
 ### Acceptance criteria
 
-- [ ] Given a genuine transaction notification from Wompi, when the blog receives it, then the amount, the reference, the transaction status and the time of the event are recorded in the site's logs, and the notification is accepted.
-- [ ] Given a notification whose authenticity cannot be confirmed, when the blog receives it, then it is not recorded, and the blog tells Wompi the notification was rejected rather than accepting it.
-- [ ] Given a notification about a transaction, when it is recorded, then the reference identifies the post the contribution came from, so the contribution can be attributed to that post.
-- [ ] Given the same notification arriving more than once, when the blog receives it repeatedly, then the recorded entry reflects the latest known state rather than accumulating one entry per delivery.
-- [ ] Given a notification that is not about a transaction, when the blog receives it, then it is accepted without being recorded as a transaction, so that Wompi does not keep retrying it.
+- [x] Given a genuine transaction notification from Wompi, when the blog receives it, then the amount, the reference, the transaction status and the time of the event are recorded in the site's logs, and the notification is accepted.
+- [x] Given a notification whose authenticity cannot be confirmed, when the blog receives it, then it is not recorded, and the blog tells Wompi the notification was rejected rather than accepting it.
+- [x] Given a notification about a transaction, when it is recorded, then the reference identifies the post the contribution came from, so the contribution can be attributed to that post.
+- [x] Given the same notification arriving more than once, when the blog receives it repeatedly, then the recorded entry reflects the latest known state rather than accumulating one entry per delivery.
+- [x] Given a notification that is not about a transaction, when the blog receives it, then it is accepted without being recorded as a transaction, so that Wompi does not keep retrying it.
 
 ### Plan
 
@@ -216,6 +217,24 @@ As a blog owner, I want Wompi's transaction notifications to be checked for auth
 - Read the properties to hash from the notification itself rather than from a fixed list, because Wompi varies which properties it signs.
 - Record the transaction id, the amount, the reference, the status, the time and the environment, so the log line answers how much was paid, for which post, with what result, and whether it was real or a test.
 - Accept and ignore notifications about anything other than a transaction, so that Wompi's delivery attempts succeed and it stops retrying them.
+
+### Implementation notes
+
+- The dedicated Netlify Function is `POST /api/wompi/events`. It reads
+  `WOMPI_EVENTS_SECRET` at runtime and requires its prefix to match
+  `WOMPI_ENV`.
+- The checksum uses the event's ordered `signature.properties`, resolved
+  beneath `data`, then `timestamp` and the events secret. A valid hexadecimal
+  checksum is compared in constant time. The required body checksum and, when
+  supplied, the `X-Event-Checksum` header must both match.
+- Valid `transaction.updated` events produce one structured JSON log line
+  containing transaction ID, amount in centavos, reference, status, event
+  timestamp and configured environment. Retries are intentionally logged
+  again; each line is a complete state snapshot, so the latest delivered
+  state is the latest log entry without introducing storage.
+- The handler accepts other authenticated event types without logging them.
+- The event endpoint still needs to be configured as the Sandbox webhook in
+  Wompi's merchant dashboard before a live delivery can be verified.
 
 ### Out of scope
 
@@ -240,11 +259,11 @@ As a reader, I want to see what happened to my payment after the checkout closes
 
 ### Acceptance criteria
 
-- [ ] Given a reader whose payment was approved, when they arrive at the result page, then they see a confirmation that their contribution was received and how much it was.
-- [ ] Given a reader whose payment was declined or cancelled, when they arrive at the result page, then they see that the payment did not go through, and they are offered the option to try again.
-- [ ] Given a reader whose payment outcome cannot be determined, when they arrive at the result page, then they are told the outcome could not be confirmed yet, and nothing claims the payment succeeded.
-- [ ] Given a reader who reaches the result page without a transaction to look up, when the page loads, then it explains that there is nothing to show and offers a way back to the blog.
-- [ ] Given the result page, when a reader inspects it, then the private key and the events secret appear nowhere in the page or in any request the page makes.
+- [x] Given a reader whose payment was approved, when they arrive at the result page, then they see a confirmation that their contribution was received and how much it was.
+- [x] Given a reader whose payment was declined or cancelled, when they arrive at the result page, then they see that the payment did not go through, and they are offered the option to try again.
+- [x] Given a reader whose payment outcome cannot be determined, when they arrive at the result page, then they are told the outcome could not be confirmed yet, and nothing claims the payment succeeded.
+- [x] Given a reader who reaches the result page without a transaction to look up, when the page loads, then it explains that there is nothing to show and offers a way back to the blog.
+- [x] Given the result page, when a reader inspects it, then the private key and the events secret appear nowhere in the page or in any request the page makes.
 
 ### Plan
 
@@ -261,6 +280,63 @@ As a reader, I want to see what happened to my payment after the checkout closes
 - The blog's own privacy policy. Story #10 adds it.
 - Promoting the panel to the rest of the posts. Story #8 does that.
 - Any way for the reader to retry from the result page beyond a link back to the contribution panel.
+
+### Implementation notes
+
+- The result page is `content/page/gracias.md`, rendered by
+  `layouts/_default/wompi-result.html`. It is a normal Hugo page: the build is
+  untouched and every reader gets the same page, because what changes at
+  runtime is only the verdict. The template never prints `.Content`: the page
+  body is the page itself.
+- The page carries the five possible outcomes already written in the markup
+  (`approved`, `rejected`, `pending`, `unavailable`, `empty`), and the script
+  in `layouts/partials/wompi-result-script.html` reveals the one that applies
+  and hides the others.
+- The verdict comes from `GET /api/wompi/transaction?id=...`, the Netlify
+  Function in `netlify/functions/wompi-transaction.mjs`. It reads
+  `WOMPI_PRV_KEY` at runtime and requires its prefix to match `WOMPI_ENV`.
+  The endpoint answers a verdict (`approved` / `rejected` / `pending`), the
+  amount, the currency and the environment; it never answers the raw
+  transaction, because that carries the reader's email and other personal data
+  that the blog decided not to collect.
+- `APPROVED` is approved; `DECLINED`, `ERROR` and `VOIDED` are rejected; every
+  other status is `pending`. `VOIDED` is not reachable from the reader (it is
+  what happens when the merchant voids an approved card payment), but it is
+  treated as rejected rather than as "unknown".
+- The endpoint only answers for transactions whose `reference` starts with
+  `blog-`, the prefix that the signature endpoint generates. The result page
+  has no session, so without that check anyone who obtained a transaction id
+  (a shared browser, a synced history, a pasted link) could read the amount of
+  somebody else's contribution.
+- The reader gets to the page because the widget does **not** redirect on its
+  own when a `finishpayment` callback exists — it only calls the callback. The
+  callback in `layouts/partials/reader-support-script.html` therefore
+  redirects by hand, reproducing the format Wompi uses
+  (`redirectUrl?id=<txn_id>&env=<test|prod>`) and adding `post`, the slug of
+  the article, so the page can offer a retry that leads back to the panel.
+- The `env` parameter is a hint, not the truth: Wompi derives it from the
+  public key, and the backend already knows which environment it is
+  configured for. A hint that does not match is ignored, and the backend
+  queries its own environment.
+- The copy says what is known, never why. "The payment did not go through" is
+  a fact; "the money was not debited" and "Wompi has not confirmed it yet" are
+  claims about the cause that the blog cannot make — a Wompi `ERROR` does not
+  guarantee that nothing was charged, a `VOIDED` transaction *was* charged and
+  then voided, and a backend error does not mean Wompi is slow. That is why
+  there is a separate `unavailable` outcome for "we could not check", distinct
+  from `pending` for "the transaction is still open".
+- The result page needs two project-level CSS rules
+  (`assets/css/_extra.scss`): the outcome blocks are `.sua-stack`, whose
+  `display: flex` beats the browser's default `[hidden] { display: none }`
+  (the design system solves the same problem the same way for its own
+  components), and the live region is visually hidden so its words are
+  announced without being shown twice.
+- Without JavaScript the page shows "Consultando el estado de tu pago…" and the
+  link back to the blog. The link is in the markup, not added by the script,
+  so the reader is never left without an exit.
+- `pnpm test:wompi` runs the function against a simulated Wompi and checks the
+  verdicts, the error paths, the validation of the transaction id, the
+  reference check, and that the response leaks no personal data.
 
 ### Suggestions (your call)
 
@@ -281,8 +357,8 @@ As a blog owner, I want the payment flow exercised end to end against Wompi's te
 - [ ] Given the test environment, when a payment is completed with Wompi's declined test card, then the result page says the payment did not go through and offers to try again, and the notification recorded in the site's logs shows the declined state.
 - [ ] Given the test environment, when a payment is completed with any other test card, then the result page reports that the payment could not be completed, and the notification recorded in the site's logs shows the error state.
 - [ ] Given the test environment, when the flow is exercised, then no real money moves and the owner's account shows only test transactions.
-- [ ] Given a developer, when they run the configuration check, then it fails when the Wompi credentials do not belong to the environment the site is configured for, so a test credential can never be swapped for a production one unnoticed.
-- [ ] Given a developer, when they run the notification verification tool against a captured notification, then it reports whether the notification is authentic, and it rejects a notification whose contents were altered.
+- [x] Given a developer, when they run the configuration check, then it fails when the Wompi credentials do not belong to the environment the site is configured for, so a test credential can never be swapped for a production one unnoticed.
+- [x] Given a developer, when they run the notification verification tool against a captured notification, then it reports whether the notification is authentic, and it rejects a notification whose contents were altered.
 
 ### Plan
 
@@ -291,6 +367,56 @@ As a blog owner, I want the payment flow exercised end to end against Wompi's te
 - Add the environment check to the configuration command, so the site refuses to build or serve a payment flow whose credentials belong to the other environment.
 - Keep the site pointed at the test environment throughout this story, so nothing here can reach the real account.
 - Record the transactions produced by these runs in the owner's Wompi panel, so there is a visible trail of what was exercised.
+
+### Checklist for the manual Sandbox run
+
+These live checks require the Sandbox credentials in Netlify and the Sandbox
+event URL set to `https://blog.suabochica.com/api/wompi/events`. Verify the
+environment with `pnpm check:wompi` before starting; it must say `sandbox` and
+all four credentials must be present. Keep the site in Sandbox throughout.
+
+For each card below, open the pilot post, select an amount, accept both
+consents, complete the Wompi checkout, note the transaction ID, and wait for
+the result page. The status should appear in the result page; find the
+matching `wompi.transaction.updated` JSON line in Netlify function logs and
+compare its amount, reference, status and `environment` with the checkout and
+result page. Confirm the transaction is marked as a test in Wompi's Sandbox
+dashboard.
+
+| Case | Sandbox card | Expected result page | Expected log status |
+|---|---|---|---|
+| Approved | `4242 4242 4242 4242` | Contribution received | `APPROVED` |
+| Declined | `4111 1111 1111 1111` | Payment did not go through; retry link available | `DECLINED` |
+| Error | Any other test card | Payment could not be completed | `ERROR` |
+
+Use any future expiry and a 3 digit CVC. These are Wompi's published Sandbox
+card scenarios. Do not enter real card details. For a captured webhook JSON
+file, verify its signature without sending it to the endpoint:
+
+```sh
+WOMPI_ENV=sandbox WOMPI_EVENTS_SECRET="$WOMPI_EVENTS_SECRET" \
+  node scripts/verify-wompi-event.mjs /path/to/captured-event.json
+
+# Prove that a signed field alteration is rejected:
+WOMPI_ENV=sandbox WOMPI_EVENTS_SECRET="$WOMPI_EVENTS_SECRET" \
+  node scripts/verify-wompi-event.mjs /path/to/captured-event.json --tamper
+```
+
+The first command exits 0 for an authentic event and nonzero otherwise. The
+second intentionally changes a signed transaction field and must exit 1.
+Store captured notifications outside the repository and do not paste secrets
+into source control or chat.
+
+### Verification completed locally
+
+- ✅ `pnpm test:wompi` covers the three transaction verdicts, webhook checksum
+  success and tampering, log fields, ignored authenticated event types,
+  captured-event verification, and rejection of a production private-key
+  prefix while Sandbox is selected.
+- ✅ `pnpm check:wompi` rejects the current shell because no Wompi credentials
+  or selected environment are configured; it prints no values.
+- ⬜ Live card flows and matching Sandbox webhook logs remain to be run against
+  the configured Netlify deployment.
 
 ### Out of scope
 

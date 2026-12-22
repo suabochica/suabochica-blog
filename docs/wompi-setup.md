@@ -235,6 +235,19 @@ publica sin panel de aportes: es el comportamiento esperado en un checkout
 recién clonado, y lo que permite que `hugo` compile sin credenciales en
 ningún lado.
 
+Para probar también las Netlify Functions, usa `netlify dev` en vez de `hugo
+server`, porque el servidor de Hugo no ejecuta funciones. Para la firma define
+localmente `WOMPI_ENV=sandbox`, `WOMPI_PUB_KEY`, `WOMPI_INTEGRITY_SECRET` y
+las dos variables `HUGO_PARAMS_WOMPI_*` anteriores. Para recibir eventos
+añade `WOMPI_EVENTS_SECRET`. No pongas estos valores en el repositorio ni los
+compartas por chat; todas las credenciales deben pertenecer al sandbox.
+
+Para probar las funciones y el verificador del webhook sin contactar Wompi,
+ejecuta `pnpm test:wompi`. Para verificar un JSON de evento capturado fuera
+del repositorio, usa `scripts/verify-wompi-event.mjs` con
+`WOMPI_ENV=sandbox` y `WOMPI_EVENTS_SECRET`; la opción `--tamper` cambia un
+campo firmado y debe resultar en rechazo.
+
 ## Cómo se decide si el panel se dibuja
 
 El partial `layouts/partials/wompi-config.html` resuelve la configuración y
@@ -251,16 +264,61 @@ Hugo rechaza la lectura de la variable del entorno.
 ## Qué hace el panel hoy, y qué no
 
 El panel ofrece tres montos, dos consentimientos y una acción de pago. La
-acción pide una firma al backend en `POST /api/wompi/signature`. **Ese
-endpoint todavía no existe**: la historia que lo implementa es la de la firma
-de integridad. Mientras tanto, la petición falla y el panel lo dice con un
-mensaje claro, en una región viva (`role="status"`), sin robar el foco y sin
-afirmar nunca que el pago quedó confirmado.
+acción pide una firma al backend en `POST /api/wompi/signature`, implementado
+como Netlify Function. El endpoint valida monto, moneda, ambiente y ambos
+consentimientos, convierte pesos a centavos, genera una referencia única por
+intento y firma los valores con `WOMPI_INTEGRITY_SECRET`. Cuando el intento
+falla, el panel muestra un mensaje claro en una región viva (`role="status"`),
+sin robar el foco y sin afirmar que el pago quedó confirmado.
 
-Por esa misma razón **el widget de Wompi (`checkout.wompi.co/widget.js`) no se
-carga todavía**: necesita una firma válida, que solo el backend puede producir.
-Cargarlo ahora solo sugeriría un pago que no se puede completar. Se
-introduce junto con el endpoint de la firma.
+La function toma su URL de retorno de `DEPLOY_PRIME_URL` en previews y
+deploys de rama, o de `URL` en el deploy del sitio. En desarrollo local,
+`netlify dev` puede usar `http://localhost`; fuera de localhost la URL debe
+ser HTTPS.
+
+El widget de Wompi (`checkout.wompi.co/widget.js`) se carga de forma diferida,
+solo después de que el lector inicia el pago y recibe una firma válida. El
+backend también consulta `/merchants/info` en el ambiente activo para
+actualizar los enlaces a los documentos de Wompi. No devuelve acceptance
+tokens: el widget no admite esos campos; se requieren en el flujo de API
+directa `POST /transactions`, que esta integración no usa. La función no
+guarda los tokens ni las respuestas de pago.
+
+La validación de los flags de consentimiento evita iniciar el flujo si no
+llegan ambos marcados, pero no constituye almacenamiento de una prueba del
+consentimiento. La suficiencia de este flujo frente a los requisitos legales
+se revisará con la política de privacidad (story #10).
+
+Wompi envía `transaction.updated` a la Netlify Function `POST
+/api/wompi/events`. El endpoint valida el checksum con el secreto de eventos
+del ambiente configurado y escribe una línea JSON por notificación válida en
+los logs de la función; no persiste transacciones. Otros tipos de evento se
+aceptan y se ignoran. Configura la URL completa de esa ruta en el dashboard de
+Wompi para cada ambiente por separado.
+
+El lector aterriza en `/gracias` al terminar el checkout. Esa página consulta
+`GET /api/wompi/transaction?id=...`, la Netlify Function que lee la private
+key en runtime y le pide a Wompi el estado de la transacción. La respuesta es
+un veredicto —`approved`, `rejected` o `pending`— más el monto, nunca la
+transacción cruda: la de Wompi trae el email del lector y el blog no recoge
+datos personales. La private key no sale del servidor en ningún momento, y la
+página no hace ninguna petición que la contenga.
+
+El endpoint solo responde para transacciones cuya `reference` empieza por
+`blog-`, el prefijo que genera el endpoint de firma. La página de resultado no
+tiene sesión, así que sin esa comprobación cualquiera que obtuviera un
+identificador de transacción podría consultar el monto del aporte de otra
+persona.
+
+Un detalle del widget que conviene no olvidar: **no redirige solo cuando hay
+un callback**. El `finishpayment` del widget llama al callback que le pase el
+panel, y solo redirige a `redirectUrl` si no hay ninguno. Por eso el callback
+del panel redirige a mano, reproduciendo el formato de Wompi
+(`redirectUrl?id=<txn_id>&env=<test|prod>`) y añadiendo `post`, el slug del
+artículo, para que la página pueda ofrecer volver a intentarlo desde donde
+se leyó. El parámetro `env` es una pista, no la verdad: viene de la public
+key, y el backend ya sabe en qué ambiente está configurado, así que si no
+cuadra lo ignora y consulta el suyo.
 
 El panel vive en `layouts/partials/article-template.html`, así que se dibuja
 en todos los posts cuando hay una public key configurada. El post piloto
@@ -300,7 +358,7 @@ Los permisos que hacen falta:
 |---|---|---|
 | `script-src` | `https://checkout.wompi.co` | el script del widget |
 | `frame-src` | `https://checkout.wompi.co` | el checkout vive en un iframe |
-| `connect-src` | `'self'` | el panel habla con `/api/wompi/signature`, mismo origen |
+| `connect-src` | `'self'` | el panel habla con `/api/wompi/signature` y la página de resultado con `/api/wompi/transaction`, los dos del mismo origen |
 
 Si se omite `frame-src` el checkout no se ve; si se omite `script-src` el
 widget ni se carga. El síntoma es que **todo funciona en local y falla solo en

@@ -1,0 +1,108 @@
+{{- /*
+  Página de resultado del aporte (story #6).
+
+  La página es estática: se compila como cualquier otra página de Hugo, sin
+  tocar el build. Lo que cambia en runtime es solo el veredicto del pago, que
+  existe únicamente en Wompi. Por eso el marcado trae los cuatro estados
+  posibles ya escritos, y el script de mejora (wompi-result-script.html)
+  muestra el que corresponde y oculta los demás.
+
+  Los cuatro estados, y por qué son cuatro y no dos:
+
+    approved  el pago fue aprobado
+    rejected  el pago fue rechazado, declined o anulado
+    pending   todavía no se puede confirmar (PENDING, o Wompi no respondió)
+    empty     no hay ninguna transacción que consultar
+
+  El estado `pending` es de primera clase, no un error: una transacción puede
+  estar legítimamente pendiente cuando el lector llega (PSE tarda un poco en
+  liquidar), y presentarlo como fallo sería incorrecto igual que presentarlo
+  como éxito.
+
+  El marcado usa el vocabulario del design system (sua-*) para no inventar un
+  lenguaje visual paralelo: badge para el estado, superficies para el
+  contenedor, y los mismos hooks data-* que usa el resto del repo para enganchar
+  el script.
+
+  La private key y el events secret no aparecen aquí, y esta página no hace
+  ninguna llamada que las contenga: pide un veredicto, no una transacción.
+*/ -}}
+{{ define "article" }}
+  <article class="sua-surface sua-surface--paper sua-surface--elevation-none sua-surface--radius-card sua-padding-lg" aria-labelledby="wompi-result-title">
+    <div class="sua-stack sua-gap-xl sua-stack--vertical">
+      <header class="sua-stack sua-gap-lg sua-stack--vertical">
+        <h1 class="sua-heading sua-heading--hero" id="wompi-result-title">Resultado de tu aporte</h1>
+      </header>
+
+      <div class="sua-stack sua-gap-lg sua-stack--vertical" data-wompi-result>
+        {{- /* La región viva: es lo que un lector de pantalla oye. Arranca
+               diciendo que se está consultando y el script la reescribe con el
+               desenlace. Nunca se oculta: se oculta solo visualmente (ver
+               _extra.scss), para que siga anunciando. */ -}}
+        <p class="sua-text sua-text--body" role="status" data-wompi-result-status>Consultando el estado de tu pago…</p>
+
+        {{- /* Veredicto: lo rellena el script. Cada estado tiene su propio bloque.
+
+               Regla de la copia: el bloque dice lo que se SABE, nunca por qué.
+               "No se completó" es un hecho; "el dinero no se descontó" y "Wompi
+               aún no confirma" son afirmaciones sobre la causa que el blog no
+               puede hacer: un ERROR de Wompi no garantiza que no haya cobrado,
+               un VOIDED sí fue un cobro anulado, y un 502 del backend no
+               significa que Wompi tarde en responder. */ -}}
+        <div class="sua-stack sua-gap-md sua-stack--vertical" hidden data-wompi-result-outcome="approved">
+          <span class="sua-badge sua-badge--success">
+            <span class="sua-badge__dot" aria-hidden="true"></span>
+            <span class="sua-badge__label">Pago aprobado</span>
+          </span>
+          <h2 class="sua-heading sua-heading--md">¡Gracias por tu aporte!</h2>
+          <p class="sua-text sua-text--body" data-wompi-result-amount></p>
+          <p class="sua-text sua-text--body">Tu aporte se recibió y ya está en camino. Gracias por ayudar a que este blog siga vivo.</p>
+        </div>
+
+        <div class="sua-stack sua-gap-md sua-stack--vertical" hidden data-wompi-result-outcome="rejected">
+          <span class="sua-badge sua-badge--error">
+            <span class="sua-badge__dot" aria-hidden="true"></span>
+            <span class="sua-badge__label">Pago no completado</span>
+          </span>
+          <h2 class="sua-heading sua-heading--md">Tu pago no se completó</h2>
+          <p class="sua-text sua-text--body">Wompi registró la transacción como no completada, así que el aporte no llegó a accounted.</p>
+          <p class="sua-text sua-text--body" data-wompi-result-retry>Puedes intentarlo de nuevo desde el artículo que estabas leyendo.</p>
+        </div>
+
+        <div class="sua-stack sua-gap-md sua-stack--vertical" hidden data-wompi-result-outcome="pending">
+          <span class="sua-badge">
+            <span class="sua-badge__dot" aria-hidden="true"></span>
+            <span class="sua-badge__label">Pendiente de confirmación</span>
+          </span>
+          <h2 class="sua-heading sua-heading--md">Todavía no se puede confirmar tu pago</h2>
+          <p class="sua-text sua-text--body">La transacción sigue en un estado que no permite saber todavía si el pago se completó. Algunas formas de pago tardan un poco más en liquidarse.</p>
+          <p class="sua-text sua-text--body">Si el pago se aprueba, Wompi te envía el comprobante a tu correo. También puedes volver a consultar esta página más tarde.</p>
+        </div>
+
+        <div class="sua-stack sua-gap-md sua-stack--vertical" hidden data-wompi-result-outcome="unavailable">
+          <span class="sua-badge">
+            <span class="sua-badge__dot" aria-hidden="true"></span>
+            <span class="sua-badge__label">Sin respuesta</span>
+          </span>
+          <h2 class="sua-heading sua-heading--md">No pudimos verificar el estado de tu pago</h2>
+          <p class="sua-text sua-text--body">No se pudo consultar a Wompi en este momento, así que no podemos decirte cómo terminó el pago. Esto no significa que el pago haya fallado.</p>
+          <p class="sua-text sua-text--body">Si el pago se aprueba, Wompi te envía el comprobante a tu correo. También puedes volver a consultar esta página en un momento.</p>
+        </div>
+
+        <div class="sua-stack sua-gap-md sua-stack--vertical" hidden data-wompi-result-outcome="empty">
+          <h2 class="sua-heading sua-heading--md">No hay ninguna transacción que mostrar</h2>
+          <p class="sua-text sua-text--body">Esta página se abre después de un pago, pero aquí no se encontró ninguna transacción que mostrar. Si acabas de aportar y crees que hay un error, vuelve al artículo y vuelve a intentarlo.</p>
+        </div>
+
+        {{- /* El camino de vuelta al blog está siempre en el documento, también
+               sin JavaScript: no se oculta en el marcado. El script lo usa
+               como contenedor de los enlaces al desenlace. */ -}}
+        <p class="sua-text sua-text--body" data-wompi-result-actions>
+          <a class="sua-text-link" href="/">Volver al blog</a>
+        </p>
+      </div>
+
+      {{ partial "wompi-result-script.html" . }}
+    </div>
+  </article>
+{{ end }}

@@ -10,11 +10,11 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 |---|---|---|
 | #1 Contrato de configuración | ✅ Completa y verificada | `b9c4d15` |
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
-| #3 Consentimiento de Wompi | 🟡 Implementada, verificación incompleta | *sin commitear* |
-| #4 Firma y envío al checkout | ⬜ Pendiente | — |
-| #5 Webhook: verificación de autenticidad | ⬜ Pendiente | — |
-| #6 Página de resultado | ⬜ Pendiente | — |
-| #7 Pruebas en sandbox | ⬜ Pendiente | — |
+| #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
+| #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | `05755fb` |
+| #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | `eb3515f` |
+| #6 Página de resultado | ✅ Implementada y verificada | *sin commitear* |
+| #7 Pruebas en sandbox | 🟡 Implementación lista; faltan flujos live | *sin commitear* |
 | #8 Panel en todas las publicaciones | ⬜ Pendiente | — |
 | #9 Corte a producción | ⬜ Pendiente | — |
 | #10 Política de privacidad | ⬜ Pendiente | — |
@@ -22,10 +22,11 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 Commit adicional, fuera del alcance de las historias pero necesario para que
 el build pase: `173e498 fix: Use hugo.Data instead of deprecated .Site.Data`.
 
-## Story #3 — lo que falta
+## Story #3 — verificación completada
 
-La implementación está completa y compila. Falta **la verificación en
-navegador** de los criterios que dependen del comportamiento con JavaScript.
+La implementación está completa y verificada en Chrome for Testing contra el
+post piloto servido por Hugo con una public key sandbox ficticia. No se usaron
+credenciales de Wompi ni se inició un checkout real.
 
 ### Verificado (por inspección del HTML y del código)
 
@@ -43,23 +44,23 @@ navegador** de los criterios que dependen del comportamiento con JavaScript.
 - ✅ Ningún secreto en `public/`. Solo la public key.
 - ✅ `pnpm check:ds` en 0.
 
-### Pendiente de verificar en navegador
-
-El servidor MCP de Playwright estuvo sin responder (tres timeouts seguidos,
-incluido `browser_evaluate`, que no navega). Cuando responda:
-
-- [ ] Sin consentimientos marcados → la acción está deshabilitada.
-- [ ] Marcar los dos → la acción se vuelve operable.
-- [ ] Desmarcar uno → la acción se vuelve a deshabilitar (el estado se deriva
+- ✅ Sin consentimientos marcados → la acción está deshabilitada.
+- ✅ Marcar los dos → la acción se vuelve operable.
+- ✅ Desmarcar uno → la acción se vuelve a deshabilitar (el estado se deriva
       de las casillas, nunca queda memorizado).
-- [ ] El orden de tabulación alcanza las dos casillas y sus enlaces.
-- [ ] El foco visible se ve en cada casilla y en cada enlace.
-- [ ] El texto que falta se actualiza al cambiar las casillas.
-- [ ] El foco nunca se roba: sigue en el control que el reader activó.
-- [ ] El mensaje "falta aceptar X" es distinto del fallo genérico.
-- [ ] Sin JavaScript: las casillas y el botón están en el documento; el botón
+- ✅ El orden de tabulación alcanza las dos casillas y sus enlaces.
+- ✅ El foco visible aparece en cada casilla y en cada enlace.
+- ✅ El texto que falta se actualiza al cambiar las casillas.
+- ✅ El foco se queda en la casilla que el lector activa con el teclado.
+- ✅ El mensaje "falta aceptar X" es distinto del fallo genérico.
+- ✅ Sin JavaScript: las casillas y el botón están en el documento; el botón
       queda oculto (`sua-reader-support__js-only` + `disabled`) y el
       `<noscript>` explica por qué.
+
+La prueba encontró y corrigió un robo de foco en el cierre del selector de
+tema: su listener global devolvía el foco al botón del tema tras cualquier
+clic en la página. Ahora los clics fuera del selector y Tab lo cierran sin
+mover el foco; Escape y seleccionar un tema sí lo restauran.
 
 Comando para levantarlo:
 
@@ -126,12 +127,10 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Decisiones pendientes de tomar
 
-- [ ] **Historia #4: qué carga el script del widget.** Hoy el widget no se
-      carga (no hay firma válida). Hay que decidir si se carga siempre en las
-      páginas con panel o de forma diferida, cuando el reader interactúa con
-      el panel.
-- [ ] **Historia #5: el log del webhook debe registrar el ambiente**
-      (`environment`), para distinguir una prueba de un pago real.
+- ✅ **Historia #4: carga del script del widget.** Se carga de forma diferida
+  cuando el lector inicia el pago, no al abrir el artículo.
+- ✅ **Historia #5: el log del webhook registra el ambiente** (`environment`)
+  configurado, para distinguir una prueba de un pago real.
 - [ ] **Historia #9: la URL de eventos de producción** se configura en el
       panel de Wompi, no en el repo. Si se olvida, el reader paga y el autor
       nunca se entera: el fallo es silencioso.
@@ -139,6 +138,99 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
       contacto** reutilizable de los que el blog ya publica.
 
 ## Notas de entorno
+
+## Story #6 — página de resultado
+
+- ✅ Página `content/page/gracias.md`, renderizada por
+  `layouts/_default/wompi-result.html`. Es una página de Hugo normal: el build
+  no se toca y todos los lectores reciben la misma página.
+- ✅ Los cinco desenlaces posibles van escritos en el marcado (`approved`,
+  `rejected`, `pending`, `unavailable`, `empty`); el script de
+  `layouts/partials/wompi-result-script.html` muestra el que aplica y oculta
+  los demás.
+- ✅ Netlify Function `GET /api/wompi/transaction?id=...`, con la private key
+  solo en runtime y prefijo validado contra `WOMPI_ENV`. Consulta
+  `GET /v1/transactions/{id}` de Wompi con la private key como `Bearer`.
+- ✅ La respuesta es un veredicto (`approved` / `rejected` / `pending`), el
+  monto y el ambiente. **Nunca** la transacción cruda: la de Wompi trae el
+  email del lector, y el blog no recoge datos personales.
+- ✅ `APPROVED` es aprobado; `DECLINED`, `ERROR` y `VOIDED` son rechazado;
+  cualquier otro estado es `pending`. El caso "no se pudo confirmar" es un
+  desenlace de primera clase, no un error: nunca se anuncia un pago aprobado
+  que no lo está.
+- ✅ La copia dice lo que se sabe, nunca por qué. "El pago no se completó" es
+  un hecho; "el dinero no se descontó" y "Wompi aún no confirma" son
+  afirmaciones sobre la causa que el blog no puede hacer (un `ERROR` de Wompi
+  no garantiza que no se haya cobrado, un `VOIDED` sí fue un cobro anulado, y
+  un error del backend no significa que Wompi tarde). Por eso hay un
+  desenlace `unavailable` ("no pudimos verificar") distinto de `pending`
+  ("la transacción sigue abierta").
+- ✅ El endpoint solo responde para transacciones cuya `reference` empieza por
+  `blog-`, el prefijo que genera el endpoint de firma. La página de resultado
+  no tiene sesión, así que sin esa comprobación cualquiera que obtuviera un
+  identificador de transacción podría leer el monto del aporte de otra
+  persona.
+- ✅ El lector llega a la página porque **el widget no redirige solo cuando
+  hay un callback**: el `finishpayment` del panel redirige a mano,
+  reproduciendo el formato de Wompi (`redirectUrl?id=<txn_id>&env=<test|prod>`).
+  El `env` es una pista: si no cuadra con el ambiente configurado, el backend
+  lo ignora y consulta el suyo.
+- ✅ `pnpm test:wompi` (`scripts/test-wompi-transaction.mjs`) corre la función
+  contra un Wompi simulado: los veredictos, los caminos de error, la
+  validación del identificador y la ausencia de datos personales en la
+  respuesta.
+- ✅ Verificado en el navegador contra `netlify dev`: los siete caminos
+  (aprobado, rechazado, pendiente, sin respuesta por error del servidor, sin
+  respuesta por red caída, no encontrada, y aprobado sin monto) muestran un
+  solo desenlace y ofrecen el camino de vuelta al blog. Los casos de error
+  caen en `unavailable`, nunca en "aprobado".
+- ✅ Sin JavaScript, la página muestra el enlace de vuelta al blog: está en
+  el marcado, no lo añade el script, así que el lector nunca se queda sin
+  salida.
+
+### Un detalle que costó encontrar
+
+- El widget de Wompi **solo redirige a `redirectUrl` si no hay un callback**
+  de `finishpayment`. Con callback, únicamente lo invoca. Sin el cambio en
+  `reader-support-script.html`, la página de resultado nunca se habría
+  abierto.
+
+### Otro detalle: `hidden` no oculta nada aquí
+
+- Los bloques de desenlace son `.sua-stack`, y `.sua-stack` pone
+  `display: flex`, que gana al `[hidden] { display: none }` por defecto del
+  navegador. Sin una regla propia, **todos los desenlaces se veían a la vez**.
+  `assets/css/_extra.scss` añade la regla, que es exactamente lo que hace el
+  design system con sus propios componentes.
+
+## Story #5 — webhook
+
+- ✅ Netlify Function `POST /api/wompi/events`, con secreto de eventos solo
+  en runtime y prefijo validado contra `WOMPI_ENV`.
+- ✅ Reconstruye el checksum SHA-256 a partir de las propiedades y el orden
+  del evento, el timestamp y `WOMPI_EVENTS_SECRET`; compara en tiempo
+  constante y rechaza un checksum del body inválido o un header suministrado
+  que no coincida, con HTTP 401.
+- ✅ Registra transacciones verificadas como una línea JSON con ID, monto en
+  centavos, referencia, estado, timestamp del evento y ambiente configurado.
+  Las entregas repetidas producen snapshots, sin persistencia.
+- ✅ Acepta otros tipos de evento verificados sin registrarlos.
+- ⬜ Configurar la URL Sandbox en el dashboard y comprobar una entrega real;
+  aún no hay Sandbox events secret disponible de forma local.
+
+## Story #7 — pruebas en sandbox
+
+- ✅ `pnpm test:wompi` simula los estados `APPROVED`, `DECLINED` y `ERROR`,
+  verifica webhook válido y alterado, los campos de log, tipos de evento
+  ignorados y el rechazo de una credencial de producción en modo Sandbox.
+- ✅ `scripts/verify-wompi-event.mjs` valida un evento capturado con el events
+  secret del ambiente seleccionado y rechaza su alteración (`--tamper`).
+- ✅ `pnpm check:wompi` se ejecutó sin credenciales: detectó ambiente y
+  credenciales ausentes sin revelar valores.
+- ⬜ Pendientes las tres transacciones live con tarjetas de prueba, la
+  comparación con los logs de Sandbox y la comprobación en el dashboard de
+  que solo se crearon transacciones de prueba. El entorno actual no tiene
+  credenciales Wompi configuradas.
 
 - **Hugo quedó fijado en 0.159.2** (antes 0.154.5). Motivo: el namespace
   `hugo.Data` se introdujo en Hugo **v0.156.0** (2026-02-18), y
@@ -160,14 +252,51 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
 
 ## Orden de trabajo restante
 
-1. Terminar la verificación de navegador de la #3 y commitearla.
-2. #4 — la firma. Es la que desbloquea el resto: sin backend no hay ni
-   widget ni webhook ni página de resultado.
-3. #5 — el webhook, con el checksum verificado contra los ejemplos de la
-   documentación de Wompi.
-4. #6 — la página de resultado. Requiere la private key, que hasta ahora no
-   se usa en ninguna parte.
-5. #7 — las pruebas en sandbox, que dependen de #4 y #5.
-6. #8 — promover el panel y borrar el post piloto.
-7. #9 — el corte a producción.
-8. #10 — la política de privacidad.
+1. #7 — las pruebas en sandbox, que dependen de #4, #5 y #6.
+2. #8 — promover el panel y borrar el post piloto.
+3. #9 — el corte a producción.
+4. #10 — la política de privacidad.
+
+## Story #4 — lo implementado
+
+- ✅ Netlify Function `POST /api/wompi/signature`, con secretos solo en runtime.
+- ✅ Valida método, tamaño y forma de la petición, ambiente seleccionado,
+  consentimientos, monto permitido y moneda; convierte pesos a centavos.
+- ✅ Genera una referencia nueva por intento a partir del slug del post y un
+  nonce aleatorio; firma `reference + amountInCents + COP + integritySecret`.
+- ✅ Consulta `/merchants/info` desde el backend y refresca los enlaces a los
+  documentos de Wompi. La función no devuelve ni registra los tokens.
+- ✅ El navegador carga `checkout.wompi.co/widget.js` solo al iniciar un pago
+  y entrega al widget la firma, el monto, la referencia y la public key.
+- ✅ La respuesta de `finishpayment` no anuncia que hubo un pago aprobado;
+  mientras falta la story #6, avisa que esta página no muestra el estado final.
+- ✅ Errores de configuración, red, API o widget dejan el botón disponible
+  para reintentar y se anuncian en la región de estado.
+- ✅ Prueba aislada de la function: validación de requests, monto en centavos,
+  merchant-info simulado, referencia única, destinos de retorno y firma contra
+  el vector publicado por Wompi.
+- ✅ Prueba de navegador con el endpoint y el widget simulados: monto exacto,
+  slug y referencias diferentes en intentos sucesivos; widget bajo demanda;
+  sin crear checkout si falla la firma o falta monto.
+- ✅ Consulta real de solo lectura a `/merchants/info` en Sandbox con la llave
+  pública compartida: la function recibió los documentos vigentes y devolvió
+  una respuesta válida. Se usó un integrity secret ficticio; no se creó ningún
+  pago.
+- ✅ Con la configuración temporal de sandbox, Wompi abrió el checkout real y
+  mostró `$5.000 COP` para el monto elegido. No se eligió un medio de pago ni
+  se envió una transacción.
+- ✅ Al implementar la story #6, navegar desde el callback del widget a la
+  página de resultado con el ID de transacción, el ambiente y el slug del
+  artículo. El widget llama al callback en vez de hacer su redirección
+  automática cuando se proporciona.
+
+### Consentimientos y acceptance tokens
+
+El widget seleccionado no acepta `acceptance_token` ni
+`accept_personal_auth`; esos campos se requieren en `POST /transactions`, que
+no forma parte del flujo del widget. La función consulta la información del
+comercio para mantener frescos los enlaces de los documentos, pero descarta
+los tokens. Los checkboxes requieren la acción afirmativa del lector antes de
+pedir la firma; el backend valida que ambos flags vengan marcados, sin guardar
+esa información. La verificación jurídica de que este flujo satisface el
+consentimiento requerido queda pendiente junto con la story #10.

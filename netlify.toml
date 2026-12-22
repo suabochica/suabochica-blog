@@ -1,10 +1,14 @@
 [build]
   publish = "public"
+  functions = "netlify/functions"
   command = "mkdir -p $HOME/.local && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.107.1/dart-sass-1.107.1-linux-x64.tar.gz | tar -xz -C $HOME/.local && export PATH=$HOME/.local/dart-sass:$PATH && npx -y pnpm@11.25.0 install --frozen-lockfile && hugo --gc --minify"
 
 [build.environment]
   NODE_VERSION = "22"
   HUGO_VERSION = "0.159.2"
+  # These are non-secret selectors (sandbox/production), but Netlify's secret
+  # scan treats their values as sensitive and matches ordinary prose.
+  SECRETS_SCAN_OMIT_KEYS = "WOMPI_ENV,HUGO_PARAMS_WOMPI_ENVIRONMENT"
 
 [context.production.environment]
   HUGO_VERSION = "0.159.2"

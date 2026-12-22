@@ -1,0 +1,189 @@
+{{- /*
+  Mejora de la página de resultado (story #6).
+
+  Script autocontenido, sin dependencias, que se engancha a su propia sección
+  por los hooks data-wompi-result*. Mismo patrón que el resto del repo (data-toc,
+  data-reader-support): un IIFE que solo se ocupa de su componente.
+
+  Qué hace:
+
+    - Lee el identificador de la transacción que Wompi añadió al redirigir al
+      lector (el widget hace `redirectUrl?id=<txn_id>&env=<test|prod>`).
+    - Pide al backend el veredicto de esa transacción en
+      GET /api/wompi/transaction.
+    - Muestra el bloque que corresponde al veredicto y oculta los demás.
+
+  Qué NO hace:
+
+    - No decide nada por su cuenta. El veredicto lo dice el backend, que es
+      el único que puede hablar con Wompi. Si no hay respuesta, el lector ve
+      "no se pudo confirmar", nunca "tu pago fue aprobado".
+    - No pide ni expone credenciales. La private key y el events secret nunca
+      salen del servidor, y esta página no hace ninguna petición que las
+      contenga.
+    - No guarda nada. La página no persiste el resultado; el historial vive en
+      el panel de Wompi.
+
+  El parámetro `env` que llega en la URL es una pista, no la verdad: el backend
+  ya sabe en qué ambiente está configurado. Se lo enviamos tal cual para que
+  pueda notar una discrepancia, pero la decisión de a qué ambiente preguntar
+  es del servidor.
+
+  Sin JavaScript, la página muestra el texto de "consultando el estado" y
+  el enlace de vuelta al blog no se oculta: el lector no se queda sin salida.
+*/ -}}
+<script>
+  (function () {
+    'use strict';
+
+    var ENDPOINT = '/api/wompi/transaction';
+    var TIMEOUT_MS = 10000;
+
+    function init(root) {
+      var status = root.querySelector('[data-wompi-result-status]');
+      var actions = root.querySelector('[data-wompi-result-actions]');
+      var outcomes = root.querySelectorAll('[data-wompi-result-outcome]');
+      var amountSlot = root.querySelector('[data-wompi-result-amount]');
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || '';
+      var hint = params.get('env') || '';
+      var post = params.get('post') || '';
+
+      // La región viva no se oculta nunca: es la que le anuncia el resultado
+      // a un lector de pantalla. Se escribe el texto del desenlace y se
+      // ofrecen los mismos textos que el bloque visible, para que el anuncio
+      // no dependa de que el lector vea la pantalla.
+      //
+      // El texto no dice POR QUÉ: "no se pudo verificar" no es lo mismo que
+      // "el pago no se completó", y confundirlos sería mentirle al lector.
+      var OUTCOME_MESSAGES = {
+        approved: 'Pago aprobado. Tu aporte se recibió. Gracias por apoyar este blog.',
+        rejected: 'Pago no completado. Wompi registró la transacción como no completada, así que el aporte no llegó a accounted. Puedes intentarlo de nuevo desde el artículo.',
+        pending: 'Todavía no se puede confirmar tu pago. La transacción sigue en un estado que no permite saberlo. Si el pago se aprueba, Wompi te envía el comprobante a tu correo.',
+        unavailable: 'No pudimos verificar el estado de tu pago. No se pudo consultar a Wompi en este momento. Esto no significa que el pago haya fallado.',
+        empty: 'No hay ninguna transacción que mostrar.'
+      };
+
+      function show(outcome) {
+        Array.prototype.forEach.call(outcomes, function (block) {
+          var matches = block.getAttribute('data-wompi-result-outcome') === outcome;
+          if (matches) {
+            block.removeAttribute('hidden');
+          } else {
+            block.setAttribute('hidden', '');
+          }
+        });
+        if (status) {
+          status.textContent = OUTCOME_MESSAGES[outcome] || OUTCOME_MESSAGES.empty;
+        }
+        if (actions) actions.removeAttribute('hidden');
+
+        // Cuando el lector vino de un articulo, el camino de reintento apunta
+        // a ese articulo, donde esta el panel de aportes. Sin el slug se
+        // deja el texto tal cual, sin inventar un enlace.
+        if (post) {
+          var retry = root.querySelector('[data-wompi-result-retry]');
+          if (retry) {
+            retry.textContent = 'Puedes intentarlo de nuevo desde el artículo que estabas leyendo.';
+            var link = document.createElement('a');
+            link.className = 'sua-text-link';
+            link.href = '/post/' + post + '/';
+            link.textContent = 'Volver al artículo';
+            retry.textContent = 'Puedes intentarlo de nuevo desde ';
+            retry.appendChild(link);
+            retry.appendChild(document.createTextNode(', donde está el panel de aportes.'));
+          }
+        }
+      }
+
+      // El monto lo devuelve el backend en centavos. Se formatea como es-CO
+      // sin decimales, que es el mismo formato que usa el panel de aportes.
+      function formatAmount(amountInCents, currency) {
+        if (!Number.isSafeInteger(amountInCents) || amountInCents < 0) return '';
+        var pesos = amountInCents / 100;
+        var formatted;
+        try {
+          formatted = new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: currency || 'COP',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+          }).format(pesos);
+        } catch (e) {
+          formatted = '$' + pesos.toLocaleString('es-CO');
+        }
+        return 'Aporte recibido: ' + formatted + '.';
+      }
+
+      function showOutcome(outcome, payload) {
+        if (outcome === 'approved' && amountSlot) {
+          var amount = formatAmount(payload ? payload.amountInCents : null, payload ? payload.currency : null);
+          // Si el backend no pudo devolver el monto, el bloque "aprobado" no
+          // puede quedarse con un párrafo vacío: se dice que se recibió, sin
+          // inventar la cifra.
+          amountSlot.textContent = amount || 'Tu aporte se recibió.';
+        }
+        show(outcome);
+      }
+
+      // Sin identificador no hay nada que consultar: no es un error de la
+      // página, es que el lector llegó sin una transacción.
+      if (!id) {
+        showOutcome('empty', null);
+        return;
+      }
+
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = null;
+      if (controller) {
+        timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+      }
+
+      var url = ENDPOINT + '?id=' + encodeURIComponent(id);
+      if (hint) url += '&env=' + encodeURIComponent(hint);
+
+      var options = { method: 'GET', headers: { 'Accept': 'application/json' } };
+      if (controller) options.signal = controller.signal;
+
+      fetch(url, options).then(function (res) {
+        // 404 y 400 significan "no hay ninguna transacción que mostrar": el
+        // backend no conoce ese identificador, o no llegó uno válido.
+        if (res.status === 404 || res.status === 400) return { outcome: 'empty' };
+        // Cualquier otro error (Wompi caído, backend sin configurar, timeout)
+        // NO es lo mismo que "el pago sigue pendiente": no sabemos nada del
+        // pago, y decirlo sería mentir. Por eso hay un desenlace aparte.
+        if (!res.ok) return { outcome: 'unavailable' };
+        return res.json().then(function (payload) {
+          if (!payload || typeof payload.verdict !== 'string') return { outcome: 'unavailable' };
+          return { outcome: payload.verdict, payload: payload };
+        });
+      }).catch(function () {
+        // Red caída o timeout: no se puede confirmar el pago, y no se afirma
+        // que se haya completado.
+        return { outcome: 'unavailable' };
+      }).then(function (result) {
+        if (timer) clearTimeout(timer);
+        showOutcome(result.outcome, result.payload);
+      });
+    }
+
+    function initAll() {
+      var script = document.currentScript;
+      var own = script && script.closest ? script.closest('[data-wompi-result]') : null;
+
+      if (own) {
+        init(own);
+        return;
+      }
+
+      var roots = document.querySelectorAll('[data-wompi-result]');
+      Array.prototype.forEach.call(roots, init);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+      initAll();
+    }
+  })();
+</script>
