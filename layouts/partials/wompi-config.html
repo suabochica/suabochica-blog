@@ -20,6 +20,6 @@
   nunca se leen aquí: solo viven en el backend.
 */ -}}
 {{- $configured := .Site.Params.wompi | default dict -}}
-{{- $environment := index $configured "environment" | default "sandbox" -}}
+{{- $environment := index $configured "environment" | default "production" -}}
 {{- $publicKey := index $configured "publickey" | default "" -}}
 {{- return dict "enabled" (ne $publicKey "") "publicKey" $publicKey "environment" $environment -}}

@@ -71,7 +71,7 @@ theme = "m10c"
 # Ver docs/wompi-setup.md.
 [params.wompi]
   # "sandbox" | "production"
-  environment = "sandbox"
+  environment = "production"
   # Public key del comercio (pub_test_... / pub_prod_...). Vacío = panel de
   # aportes deshabilitado.
   publicKey = ""

@@ -53,7 +53,7 @@ Y una variable más, que no es una credencial:
 
   ```toml
   [params.wompi]
-    environment = "sandbox"
+    environment = "production"
     publicKey = ""
   ```
 
@@ -321,9 +321,8 @@ key, y el backend ya sabe en qué ambiente está configurado, así que si no
 cuadra lo ignora y consulta el suyo.
 
 El panel vive en `layouts/partials/article-template.html`, así que se dibuja
-en todos los posts cuando hay una public key configurada. El post piloto
-(`content/post/2026-12-11-prueba-panel-aportes-wompi.md`) es el lugar donde se
-documenta y se prueba ese comportamiento.
+en todos los posts cuando hay una public key configurada. El post piloto se
+retiró al promover el panel a todas las publicaciones (historia #8).
 
 ### Sin JavaScript
 
