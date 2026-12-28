@@ -13,3 +13,6 @@ node_modules/
 
 # Local credentials for Netlify environment import
 .env.netlify
+
+# Local linked Git worktrees
+.worktrees/
