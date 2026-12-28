@@ -57,7 +57,7 @@ theme = "m10c"
 # theme = "light" | "dark" | "system"
 [params.ds]
   theme = "system"
-  version = "1.4.3"
+  version = "1.4.4"
 
 # Integración con Wompi (ReaderSupport).
 # La public key NO es un secreto: es la única credencial de Wompi que puede

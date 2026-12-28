@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       suabochica-design-system:
-        specifier: 1.4.3
-        version: 1.4.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.4.4
+        version: 1.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
 packages:
 
@@ -33,8 +33,8 @@ packages:
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
-  suabochica-design-system@1.4.3:
-    resolution: {integrity: sha512-llulhMstJIFmIkhdNYj3/Dfx6w0diXNzY7WoSuFvKIf+7OX8oDoxvsZuch/UEQL76qd6ypgrJMIxt0VDnFUJwg==}
+  suabochica-design-system@1.4.4:
+    resolution: {integrity: sha512-ZIe9TFK7iCoT174S4sGvqIPEJEGxW5NFfau7a3W2RIuxhxURo9JVwt5p4ujsBVlXA8p6PaXIfMshLrFrB5z3KQ==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       react: 19.3.1
@@ -55,7 +55,7 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  suabochica-design-system@1.4.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  suabochica-design-system@1.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       classnames: 2.5.1
       highlight.js: 11.12.0
