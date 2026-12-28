@@ -2,28 +2,16 @@
    This file is imported last by the theme's main.scss and wins over the
    theme's empty _extra.scss via Hugo's asset lookup order. */
 
-/* Section headings use a terracotta accent instead of the legacy green.
-   The DS ArticleBody handles typography; this adds the blog's sectional marker. */
+h1.sua-heading {
+  color: var(--sua-topic);
+}
+
 .sua-article-body h2 {
-  color: var(--sua-heading-h2-color);
-  border-inline-start: var(--sua-space-xs) solid var(--sua-action-primary);
-  padding-inline-start: var(--sua-space-md);
+  color: var(--sua-accent);
 }
 
 .sua-article-body h3 {
   color: var(--sua-heading-h3-color);
-}
-
-/* Heading anchor links: visible on hover/focus, unobtrusive otherwise. */
-.sua-heading-anchor {
-  margin-inline-end: var(--sua-space-xs);
-  text-decoration: none;
-  opacity: 0.5;
-}
-
-.sua-heading-anchor:hover,
-.sua-heading-anchor:focus {
-  opacity: 1;
 }
 
 /* Post list: remove browser bullets from the card stack. */
@@ -32,9 +20,81 @@
   padding-inline-start: 0;
 }
 
+/* Tags index: project terms layout uses DS Badge anchors. */
+.tags-list {
+  list-style: none;
+  padding-inline-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sua-space-md);
+}
+
+/* Legacy m10c .tag badge: map it to the DS 1.4.4 neutral Badge contract so
+   any theme markup still emitting .tag follows the current system. */
+.tag,
+a.tag {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline-end: var(--sua-space-xs);
+  padding-inline: var(--sua-space-sm);
+  padding-block: var(--sua-space-xs);
+  border: var(--sua-border-width) solid var(--sua-border);
+  border-radius: var(--sua-radius-control);
+  background: var(--sua-surface);
+  color: var(--sua-text);
+  font-family: var(--sua-font-body);
+  font-size: var(--sua-text-small);
+  font-weight: var(--sua-weight-semibold);
+  line-height: var(--sua-leading-small);
+  letter-spacing: var(--sua-tracking-small);
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--sua-motion-duration),
+    background var(--sua-motion-duration);
+}
+
+.tag:hover,
+a.tag:hover,
+.tag:focus,
+a.tag:focus {
+  background: var(--sua-surface);
+  border-color: var(--sua-border-control);
+  color: var(--sua-text);
+}
+
+/* Card tags: the neutral Badge surface matches the card paper surface, so
+   swap the fill to canvas to keep the tag visible on the card. */
+.sua-article-card .sua-badge {
+  background: var(--sua-canvas);
+}
+
+/* DS Badge rendered as a link (tags index). */
+a.sua-badge {
+  text-decoration: none;
+  transition:
+    border-color var(--sua-motion-duration),
+    color var(--sua-motion-duration);
+}
+
+a.sua-badge:hover,
+a.sua-badge:focus-visible {
+  border-color: var(--sua-border-control);
+  color: var(--sua-text);
+}
+
 /* Keep the reading column unframed and give long-form posts a little more room. */
 .post-container {
   max-width: 640px;
+}
+
+/* Listing pages (home, tags, sections) start below the header with the same
+   xxl block rhythm the article template reserves. */
+.post-container.post-container--list {
+  padding-block-start: var(--sua-space-xxl);
 }
 
 /* Single width authority: the body-grid-container track sizes the reading
@@ -45,8 +105,15 @@
   max-inline-size: none;
 }
 
-.post-container > .sua-surface {
-  border: 0;
+/* Post breathing room on the DS spacing scale: the DS ArticleTemplate
+   reserves xxl block padding around the article; the blog renders the post
+   directly on the canvas, so the header and sign-off provide it. */
+.sua-article-page__column > header {
+  padding-block-start: var(--sua-space-xxl);
+}
+
+.sua-article-page__sign-off {
+  padding-block-end: var(--sua-space-xxl);
 }
 
 @media (min-width: 64rem) {
@@ -288,13 +355,4 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-/* The plain .sua-badge has no colour for its dot: the design system only
-   defines one for the success and error variants. The pending and
-   "sin respuesta" badges would show an invisible dot, so they get the
-   muted token, which is what a neutral state should look like. */
-[data-wompi-result-outcome="pending"] .sua-badge__dot,
-[data-wompi-result-outcome="unavailable"] .sua-badge__dot {
-  background: var(--sua-text-muted);
 }

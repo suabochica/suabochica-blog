@@ -1,0 +1,12 @@
+{{ define "article" }}
+  <h1 class="sua-heading sua-heading--hero">{{ .Title }}</h1>
+  <ul role="list" aria-label="{{ .Title }}" class="sua-stack sua-gap-md sua-stack--horizontal sua-stack--wrap tags-list">
+    {{ range .Data.Terms.ByCount }}
+      <li>
+        <a class="sua-badge sua-badge--neutral" href="{{ .Page.Permalink }}">
+          <span class="sua-badge__label">{{ .Page.Title }} ({{ .Count }})</span>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}

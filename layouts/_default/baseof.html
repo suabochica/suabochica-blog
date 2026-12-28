@@ -300,7 +300,7 @@
   <body>
     {{ partial "site-header.html" . }}
     <div class="body-grid-container">
-      <main class="post-container">
+      <main class="post-container{{ if .IsNode }} post-container--list{{ end }}">
         {{ block "article" . }}
           {{ .Content }}
         {{ end }}
