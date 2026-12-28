@@ -270,6 +270,11 @@ a.sua-badge:focus-visible {
   font-synthesis: none;
 }
 
+.sua-site-footer__legal {
+  margin-block-start: var(--sua-space-md);
+  text-align: center;
+}
+
 /* Site footer: simple top keyline using DS tokens.
    The DS does not ship a SiteFooter molecule; this composes Container + NavLinkGroup + Icon. */
 .sua-site-footer {

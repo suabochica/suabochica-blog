@@ -12,12 +12,12 @@ está en [`docs/wompi-setup.md`](docs/wompi-setup.md).
 | #2 Panel de ReaderSupport | ✅ Completa y verificada | `9668219` |
 | #3 Consentimiento de Wompi | ✅ Implementada y verificada | `40bbca7` |
 | #4 Firma y envío al checkout | ✅ Implementada y verificada en sandbox | `05755fb` |
-| #5 Webhook: verificación de autenticidad | ✅ Implementada; falta entrega live en sandbox | `eb3515f` |
-| #6 Página de resultado | ✅ Implementada y verificada | *sin commitear* |
-| #7 Pruebas en sandbox | 🟡 Implementación lista; faltan flujos live | *sin commitear* |
-| #8 Panel en todas las publicaciones | ⬜ Pendiente | — |
-| #9 Corte a producción | ⬜ Pendiente | — |
-| #10 Política de privacidad | ⬜ Pendiente | — |
+| #5 Webhook: verificación de autenticidad | ✅ Implementada y verificada en sandbox | `eb3515f` |
+| #6 Página de resultado | ✅ Implementada y verificada | `66809bc` |
+| #7 Pruebas en sandbox | ✅ Verificada manualmente en sandbox por el owner | `0efe6ea` |
+| #8 Panel en todas las publicaciones | ✅ Panel en todas las publicaciones; post piloto retirado | — |
+| #9 Corte a producción | ✅ Completa y verificada en producción | — |
+| #10 Política de privacidad | ✅ Publicada y enlazada desde el footer | — |
 
 Commit adicional, fuera del alcance de las historias pero necesario para que
 el build pase: `173e498 fix: Use hugo.Data instead of deprecated .Site.Data`.
@@ -215,8 +215,8 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
   centavos, referencia, estado, timestamp del evento y ambiente configurado.
   Las entregas repetidas producen snapshots, sin persistencia.
 - ✅ Acepta otros tipos de evento verificados sin registrarlos.
-- ⬜ Configurar la URL Sandbox en el dashboard y comprobar una entrega real;
-  aún no hay Sandbox events secret disponible de forma local.
+- ✅ Configurar la URL Sandbox en el dashboard y comprobar una entrega real
+  en la prueba manual del owner.
 
 ## Story #7 — pruebas en sandbox
 
@@ -227,10 +227,8 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
   secret del ambiente seleccionado y rechaza su alteración (`--tamper`).
 - ✅ `pnpm check:wompi` se ejecutó sin credenciales: detectó ambiente y
   credenciales ausentes sin revelar valores.
-- ⬜ Pendientes las tres transacciones live con tarjetas de prueba, la
-  comparación con los logs de Sandbox y la comprobación en el dashboard de
-  que solo se crearon transacciones de prueba. El entorno actual no tiene
-  credenciales Wompi configuradas.
+- ✅ Transacciones live de sandbox probadas por el owner; la página de
+  resultado y los logs del webhook se comportaron como se esperaba.
 
 - **Hugo quedó fijado en 0.159.2** (antes 0.154.5). Motivo: el namespace
   `hugo.Data` se introdujo en Hugo **v0.156.0** (2026-02-18), y
@@ -250,12 +248,47 @@ porque la CSP se aplica en el CDN y no en el dev server. Está anotado en
   paquete npm), el blog queda bloqueado en esa versión: `pnpm sync:ds` y bump
   de `params.ds.version` en `config.toml`.
 
+## Story #9 — corte a producción (en curso)
+
+- ✅ `config.toml` y `layouts/partials/wompi-config.html` usan `production`
+  como ambiente por defecto; Netlify puede sobrescribirlo con
+  `HUGO_PARAMS_WOMPI_ENVIRONMENT=production`.
+- ✅ Panel promovido a todas las publicaciones; el post piloto fue retirado.
+- ✅ Configurar en Netlify las variables de producción:
+  `HUGO_PARAMS_WOMPI_ENVIRONMENT=production`,
+  `HUGO_PARAMS_WOMPI_PUBLICKEY=pub_prod_...`,
+  `WOMPI_ENV=production`, `WOMPI_PUB_KEY=pub_prod_...`,
+  `WOMPI_PRV_KEY=prv_prod_...`,
+  `WOMPI_INTEGRITY_SECRET=prod_integrity_...`,
+  `WOMPI_EVENTS_SECRET=prod_events_...`.
+- ✅ Configurar la URL de eventos de producción en el dashboard de Wompi:
+  `https://blog.suabochica.com/api/wompi/events`.
+- ✅ Ejecutar `pnpm check:wompi` con `WOMPI_ENV=production` y confirmar que
+  las credenciales de producción están completas.
+- ✅ Hacer un pago real de extremo a extremo y verificar el log del webhook
+  (`environment: "production"`) y la transacción en el panel de Wompi.
+
+## Story #10 — política de privacidad
+
+- ✅ Página `content/page/politica-de-privacidad.md` publicada en
+  `/politica-de-privacidad/` y enlazada desde el footer de todo el sitio.
+- ✅ Identifica al responsable (Sergio Leonardo Benítez Díaz, Bogotá,
+  Colombia), sus canales de contacto y la fecha de entrada en vigencia
+  (28 de diciembre de 2026).
+- ✅ Explica en lenguaje llano que el pago lo procesa Wompi, que Wompi recibe
+  y trata los datos personales y de pago, que el blog no los recoge ni los
+  almacena, y enlaza los documentos de términos y autorización de datos de
+  Wompi.
+- ✅ Describe los derechos del titular y cómo ejercerlos ante el blog o ante
+  Wompi según a quién corresponda el dato.
+- ✅ El panel de aportes solo se renderiza en artículos (`type = post`); la
+  página de privacidad no lo muestra.
+
 ## Orden de trabajo restante
 
-1. #7 — las pruebas en sandbox, que dependen de #4, #5 y #6.
-2. #8 — promover el panel y borrar el post piloto.
-3. #9 — el corte a producción.
-4. #10 — la política de privacidad.
+No quedan historias pendientes del plan de Wompi. Antes de desplegar cambios
+legales importantes, revisar la política de privacidad con un abogado
+especializado en protección de datos en Colombia.
 
 ## Story #4 — lo implementado
 

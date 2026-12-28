@@ -526,11 +526,11 @@ As a reader, I want to read how my data is handled before I pay, so that I know 
 
 ### Acceptance criteria
 
-- [ ] Given a reader on any article, when they look for the privacy information, then they find a link to it in the footer of the blog, and it opens a page on the blog.
-- [ ] Given a reader on the privacy page, when they read it, then they find who is responsible for the reader's data, what happens to it, and how to reach the person who handles questions about it.
-- [ ] Given a reader on the privacy page, when they read how the contribution flow works, then they find that the payment is processed by Wompi, they find links to Wompi's terms and personal-data authorization documents, and they find that the blog itself keeps no personal data about them.
-- [ ] Given a reader who wants to exercise their rights over their data, when they read the privacy page, then they find a clear channel and a procedure to do so, and they find the date the policy took effect.
-- [ ] Given the privacy page, when a reader reads it, then it is written in plain language and does not use the legal jargon of the underlying regulation.
+- [x] Given a reader on any article, when they look for the privacy information, then they find a link to it in the footer of the blog, and it opens a page on the blog.
+- [x] Given a reader on the privacy page, when they read it, then they find who is responsible for the reader's data, what happens to it, and how to reach the person who handles questions about it.
+- [x] Given a reader on the privacy page, when they read how the contribution flow works, then they find that the payment is processed by Wompi, they find links to Wompi's terms and personal-data authorization documents, and they find that the blog itself keeps no personal data about them.
+- [x] Given a reader who wants to exercise their rights over their data, when they read the privacy page, then they find a clear channel and a procedure to do so, and they find the date the policy took effect.
+- [x] Given the privacy page, when a reader reads it, then it is written in plain language and does not use the legal jargon of the underlying regulation.
 
 ### Plan
 
